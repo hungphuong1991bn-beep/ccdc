@@ -1,0 +1,13 @@
+name: backup
+on: {schedule: [{cron: '0 17 * * *'}], workflow_dispatch: {}}
+jobs:
+  db:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - env: {SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'}
+        run: |
+          echo "$SA" > sa.json
+          GOOGLE_APPLICATION_CREDENTIALS=sa.json npx -y firebase-tools@14 database:get /ccdc_shared --project ${{ vars.FIREBASE_PROJECT_ID }} > backup.json
+      - uses: actions/upload-artifact@v4
+        with: {name: backup, path: backup.json, retention-days: 30}
