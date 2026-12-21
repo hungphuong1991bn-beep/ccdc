@@ -8,6 +8,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="excel.js"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
@@ -137,11 +139,11 @@ const views=[
   ${P(3,`<p>Áp dụng cho mọi tem cùng tên và ĐVT.</p><div class="row">${field('ename','Tên mới')}${field('eunit','ĐVT mới')}<button class="go" onclick="editInfo()">Lưu sửa</button></div>`)}
   ${P(4,`<p>Thao tác này làm tem hiện tại hết hiệu lực.</p><div class="row"><select id="kind"><option>Hỏng</option><option>Mất</option><option>Thanh lý</option></select>${field('bqty','Số lượng','number')}${field('why','Lý do')}${field('by','Người báo')}<button class="bad" onclick="writeOff()">Ghi nhận</button></div>`)}</section>`},
 ()=>`<div class="box"><div class="row">${field('name','Tên CCDC')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button class="go" onclick="addLot()">Tạo lô mới</button></div></div>
-  <div class="row"><button onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button></div>
+  <div class="row"><button onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button><button onclick="exportTags()">Xuất Excel tem QR</button></div>
   ${table(['<input type="checkbox" onclick="document.querySelectorAll(\'.pick\').forEach(c=>c.checked=this.checked)">','Mã QR','Tên CCDC','ĐVT','Tồn','Vị trí'],
   Object.values(db.lots).map(x=>[`<input type="checkbox" class="pick" value="${esc(x.code)}">`,esc(x.code),esc(x.name),esc(x.unit),x.qty,esc(x.loc)]))}`,
 ()=>{const g={};Object.values(db.lots).forEach(x=>{const k=x.name+'|'+x.unit;g[k]=g[k]||[esc(x.name),esc(x.unit),0,0];g[k][2]++;g[k][3]+=x.qty});
-  return table(['Tên CCDC','ĐVT','Số lô','Tổng tồn'],Object.values(g))},
+  return '<div class="row"><button onclick="exportCatalog()">Xuất Excel danh mục</button></div>'+table(['Tên CCDC','ĐVT','Số lô','Tổng tồn'],Object.values(g))},
 ()=>`<div class="box"><p>Dòng đầu của file Excel cần có các cột: <b>Mã QR</b> (để trống nếu chưa có), <b>Tên CCDC</b>, <b>ĐVT</b>, <b>Số lượng</b>, <b>Vị trí</b>.</p>
   <input type="file" accept=".xlsx,.xls" onchange="importFile(this.files[0])"><p id="result"></p></div>`,
 ()=>`<div class="row"><input id="lf" placeholder="Lọc theo mã, tên, người, vị trí" oninput="later()"><label>Từ <input id="d1" type="date" onchange="filterLog()"></label><label>Đến <input id="d2" type="date" onchange="filterLog()"></label><button onclick="exportLog()">Xuất Excel</button></div><div id="hist">${history(db.log)}</div>`,
@@ -174,11 +176,6 @@ async function closeKK(){
   db.kk={};if(!await save()){refresh();return}render();
   if(skip.length)alert('Đã đổi số sau khi đếm, cần đếm lại: '+skip.join(', '));
   if(made.length&&confirm(`Có ${made.length} tem mới do chênh lệch. In ngay?`))printTags(made);
-}
-function exportKK(){
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Mã QR','Tên CCDC','Vị trí','Sổ sách','Thực tế','Chênh lệch'],...kkRows()]),'Kiem ke');
-  XLSX.writeFile(wb,`kiem-ke-${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 function render(){
   if(cam){cam.clear().catch(()=>{});cam=null}
@@ -330,11 +327,6 @@ async function writeOff(){
   if(q<x.qty)made=[child(x,round(x.qty-q))];x.qty=0;
   log(kind,x.code,q,before,x.qty,by,'',why);done(made,'Gỡ tem cũ. Tem cho số còn lại:');
 }
-const xlsx=(name,head,rows)=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([head,...rows]),'Data');XLSX.writeFile(wb,`${name}-${new Date().toISOString().slice(0,10)}.xlsx`)};
-const exportStock=()=>xlsx('ton-kho',['Mã QR','Tên CCDC','ĐVT','Tồn kho','Vị trí','Bộ phận'],
-  Object.values(db.lots).filter(x=>x.qty>0).map(x=>[x.code,x.name,x.unit,x.qty,x.loc,x.dept||'']));
-const exportLog=()=>xlsx('lich-su',['Thời gian','Loại','Mã QR','Tên CCDC','SL','Tồn trước','Tồn sau','Người giao/thực hiện','Người nhận','Vị trí/Ghi chú'],
-  (tab===5?filtered():db.log).map(l=>[l.t,l.type,l.code,db.lots[l.code]?.name,l.qty,l.before,l.after,l.from,l.to,l.loc]));
 function printTags(list){
   const codes=list||[...document.querySelectorAll('.pick:checked')].map(c=>c.value).filter(c=>db.lots[c].qty>0);
   if(!codes.length)return alert('Chọn ít nhất một tem còn trong kho');
