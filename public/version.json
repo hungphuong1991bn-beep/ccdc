@@ -1,11 +1,13 @@
 {
- "version": "4.4.0",
- "build": 0,
+ "version": "4.5.0",
+ "build": 1,
  "releaseDate": "2026-12-21",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Giao diện thanh bên mới",
+ "releaseNotes": "Mã NVL, Model, xem trước tem QR, sửa/xóa tem, in tem mới",
  "notes": [
-  "Thanh bên hiện đại hơn: trạng thái đồng bộ và nút thao tác gọn",
-  "Bỏ dòng Không đăng nhập ở thanh bên và Dashboard"
+  "Thêm Model và Mã NVL cho CCDC (tìm kiếm, lọc, xuất Excel)",
+  "Xem trước tem QR, thiết kế tem mới, tùy chỉnh khổ tem và in nhiều tem",
+  "Sửa thông tin tem và xóa tem có xác nhận, giữ nguyên mã QR và lịch sử",
+  "Tem mới không còn Ngày nhập, thay bằng Mã NVL"
  ]
 }

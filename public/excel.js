@@ -49,18 +49,17 @@ const lotsInStock=()=>Object.values(db.lots).filter(x=>x.qty>0);
 function exportStock(){const L=lotsInStock(),total=round(L.reduce((a,x)=>a+x.qty,0));
   return report('ton-kho',[{sheet:'CHI TIẾT',code:'TK',title:'BÁO CÁO TỔNG HỢP TỒN KHO CCDC',sign:true,
     kpi:[['Số loại CCDC',new Set(L.map(x=>x.name)).size],['Tổng số tem',L.length],['Tổng số lượng tồn',total]],
-    head:['Mã QR','Tên CCDC','ĐVT','Tồn kho','Vị trí','Bộ phận'],rows:L.map(x=>[x.code,x.name,x.unit,x.qty,x.loc,x.dept||''])},
+    head:['Mã QR','Tên CCDC','Model','Mã NVL','ĐVT','Tồn kho','Vị trí','Bộ phận'],rows:L.map(x=>[x.code,x.name,x.model||'',nvlOf(x),x.unit,x.qty,x.loc,x.dept||''])},
    {sheet:'THỐNG KÊ',code:'TK',title:'TỒN KHO THEO VỊ TRÍ VÀ BỘ PHẬN',head:['Vị trí / Bộ phận','Số tem','Số lượng'],rows:group(L,x=>[x.loc,x.dept].filter(Boolean).join(' / '),x=>x.qty)}])}
 function exportLog(){const list=tab===5?filtered():db.log,a=$('d1')?.value,b=$('d2')?.value,day=d=>d.split('-').reverse().join('/');
   return report('lich-su',[{sheet:'CHI TIẾT',code:'LS',title:'BÁO CÁO LỊCH SỬ GIAO DỊCH CCDC',period:a||b?`${a?day(a):'đầu'} đến ${b?day(b):'nay'}`:'',kpi:[['Tổng số giao dịch',list.length]],
     head:['Thời gian','Loại','Mã QR','Tên CCDC','SL','Tồn trước','Tồn sau','Người giao/thực hiện','Người nhận','Vị trí/Ghi chú'],
-    rows:list.map(l=>[asDate(l.t),l.type,l.code,db.lots[l.code]?.name,l.qty,l.before,l.after,l.from,l.to,l.loc])},
+    rows:list.map(l=>[asDate(l.t),l.type,l.code,nameOf(l.code),l.qty,l.before,l.after,l.from,l.to,l.loc])},
    {sheet:'THỐNG KÊ',code:'LS',title:'GIAO DỊCH THEO LOẠI',head:['Loại','Số giao dịch','Số lượng'],rows:group(list,l=>l.type,l=>l.qty)}])}
 function exportKK(){const rows=kkRows(),done=rows.filter(r=>r[5]!=='');
   return report('kiem-ke',[{sheet:'CHI TIẾT',code:'KK',title:'BÁO CÁO KẾT QUẢ KIỂM KÊ CCDC',sign:true,
     kpi:[['Phải kiểm kê',rows.length],['Đã kiểm kê',done.length],['Chưa kiểm kê',rows.length-done.length],['Tem chênh lệch',done.filter(r=>r[5]!==0).length]],
     head:['Mã QR','Tên CCDC','Vị trí','Sổ sách','Thực tế','Chênh lệch'],rows,tint:r=>r[5]===''?null:r[5]<0?'FFFBE3E6':r[5]>0?'FFFDF0D8':'FFE2F4ED'}])}
-function exportCatalog(){const g=group(Object.values(db.lots),x=>x.name+'\u0001'+x.unit,x=>x.qty).map(([k,c,q])=>[...k.split('\u0001'),c,q]);
-  return report('danh-muc',[{sheet:'DANH MỤC',code:'DM',title:'BÁO CÁO DANH MỤC CCDC',head:['Tên CCDC','ĐVT','Số lô','Tổng tồn'],rows:g}])}
-function exportTags(){return report('tem-qr',[{sheet:'TEM QR',code:'TEM',title:'BÁO CÁO TEM QR CCDC',head:['Mã QR','Tên CCDC','Lô mẹ','Số lượng','Trạng thái','Vị trí','Bộ phận'],
-  rows:Object.values(db.lots).map(x=>[x.code,x.name,x.parent||'',x.out?x.out.left:x.qty,x.out?'Đã xuất':x.qty>0?'Trong kho':'Hết hiệu lực',x.out?x.out.loc:x.loc,x.dept||''])}])}
+function exportCatalog(){return report('danh-muc',[{sheet:'DANH MỤC',code:'DM',title:'BÁO CÁO DANH MỤC CCDC',head:['Tên CCDC','Model','Mã NVL','ĐVT','Số lô','Tổng tồn'],rows:catalogRows()}])}
+function exportTags(){const list=tab===2?stockRows():allLots();return report('tem-qr',[{sheet:'TEM QR',code:'TEM',title:'BÁO CÁO TEM QR CCDC',head:['Mã QR','Tên CCDC','Model','Mã NVL','Lô mẹ','Số lượng','Trạng thái','Vị trí','Bộ phận'],
+  rows:list.map(x=>[x.code,x.name,x.model||'',nvlOf(x),x.parent||'',x.out?x.out.left:x.qty,x.deleted?'Đã xóa':x.out?'Đã xuất':x.qty>0?'Trong kho':'Hết hiệu lực',x.out?x.out.loc:x.loc,x.dept||''])}])}
