@@ -1,0 +1,19 @@
+name: deploy
+on: {push: {branches: [main]}}
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: {CFG: '${{ secrets.FIREBASE_CONFIG_JSON }}'}
+        run: |
+          test -n "$CFG"
+          echo "window.FB=$CFG;" > public/firebase-config.js
+          sed -i "s/APP_BUILD=0/APP_BUILD=$GITHUB_RUN_NUMBER/" public/index.html
+          sed -i -E "s/\"build\": *[0-9]+/\"build\": $GITHUB_RUN_NUMBER/" public/version.json
+          node -e "const s=require('fs').readFileSync('public/index.html','utf8');new Function(s.split('<script>')[1].split('</script>')[0])"
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live
