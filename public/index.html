@@ -326,8 +326,26 @@ function printTags(list){
 }
 function refresh(){const keep=[...document.querySelectorAll('#app input[id]:not([type=file]),#app select[id]')].map(e=>[e.id,e.value]),f=document.activeElement?.id,c=sel,ticked=new Set([...document.querySelectorAll('.pick:checked')].map(e=>e.value));
       render();if(tab===1&&c)pick(c);keep.forEach(([i,x])=>{if($(i))$(i).value=x});document.querySelectorAll('.pick').forEach(e=>e.checked=ticked.has(e.value));if($('lf'))filterLog($('lf').value.toLowerCase());if(f&&$(f))$(f).focus()}
+function listen(){
+    ref.on('value',s=>{const v=s.val()||{};db={lots:v.lots||{},log:v.log||[],kk:v.kk||{},ver:v.ver||0};snap=JSON.stringify(db);if(cam){stale=true;return}
+      // giữ dữ liệu đang nhập khi thiết bị khác cập nhật
+      refresh();status('Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN'))},e=>alert('Không đọc được dữ liệu: '+e.message));
+}
+// Chế độ không đăng nhập: chỉ cần databaseURL, quyền do Rules của database quyết định
+async function startOpen(){
+  firebase.initializeApp({databaseURL:firebaseConfig.databaseURL});
+  firebase.database().ref('.info/connected').on('value',s=>{online=s.val()===true;status(online?'Trực tuyến':busy?'Chờ đồng bộ: chưa được xác nhận':wasOnline?'Mất kết nối, đang kết nối lại…':'Đang kết nối…');wasOnline=wasOnline||online});
+  role='staff';me='Không đăng nhập';ref=firebase.database().ref('ccdc_shared');
+  $('who').innerHTML='Không đăng nhập <button onclick="backup(db)">Tải sao lưu</button>';
+  render();
+  try{let local=null;try{local=JSON.parse(localStorage.getItem('ccdc_v2'))}catch(e){}
+    if(local?.log?.length&&!(await ref.get()).exists()&&confirm('Đưa dữ liệu đang lưu trên máy này lên máy chủ?'))await ref.transaction(c=>c===null?{...local,ver:local.ver||1}:undefined);
+  }catch(e){}
+  listen();
+}
 function login(){firebase.auth().signInWithEmailAndPassword(val('email'),$('pass').value).catch(e=>alert('Không đăng nhập được: '+e.message))}
 function start(){
+  if(!firebaseConfig.apiKey&&firebaseConfig.databaseURL){startOpen();return}
   if(!firebaseConfig.apiKey){online=true;try{db={...db,kk:{},...JSON.parse(localStorage.getItem('ccdc_v2'))}}catch(e){}render();return}
   firebase.initializeApp(firebaseConfig);
   firebase.database().ref('.info/connected').on('value',s=>{online=s.val()===true;status(online?'Trực tuyến':busy?'Chờ đồng bộ: chưa được xác nhận':wasOnline?'Mất kết nối, đang kết nối lại…':'Đang kết nối…');wasOnline=wasOnline||online});
@@ -345,9 +363,7 @@ function start(){
       if(!v)try{v=JSON.parse(localStorage.getItem('ccdc_v2'))}catch(e){}
       if(v&&confirm('Chuyển dữ liệu cũ sang kho dùng chung? File sao lưu sẽ được tải về trước.')){backup(v);v.ver=v.ver||1;await ref.transaction(c=>c===null?v:undefined)}
     }
-    ref.on('value',s=>{const v=s.val()||{};db={lots:v.lots||{},log:v.log||[],kk:v.kk||{},ver:v.ver||0};snap=JSON.stringify(db);if(cam){stale=true;return}
-      // giữ dữ liệu đang nhập khi thiết bị khác cập nhật
-      refresh();status('Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN'))},e=>alert('Không đọc được dữ liệu: '+e.message));
+    listen();
   });
 }
 // Dashboard V3
