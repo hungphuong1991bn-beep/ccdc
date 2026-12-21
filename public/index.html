@@ -435,10 +435,20 @@ setInterval(()=>$('clock').textContent=new Date().toLocaleString('vi-VN'),1000);
 
 const ICONS=['layout-dashboard','qr-code','package','list','upload','history','clipboard-check','users'],i0=()=>tab;
 function backup(d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ccdc-backup-'+Date.now()+'.json';a.click()}
+const seen=(v)=>{try{if(v!==undefined)localStorage.setItem('ccdc_build',v);return Number(localStorage.getItem('ccdc_build'))}catch(e){return 0}};
+let asking=false;
 async function checkUpdate(manual){
+  if(asking)return;asking=true;
   try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();
-    if(v.build>APP_BUILD){if(confirm('AOMAGA CCDC – ĐÃ CÓ PHIÊN BẢN MỚI '+v.version+'\n'+v.releaseNotes+'\nCập nhật ngay? Dữ liệu đang nhập chưa lưu sẽ mất.'))location.replace('?v='+v.build)}
-    else if(manual)alert('Đang dùng bản mới nhất')}catch(e){if(manual)alert('Không kiểm tra được cập nhật')}
+    if(!(v.build>APP_BUILD)){if(manual)alert('Đang dùng bản mới nhất');return}
+    // Đã đồng ý cập nhật bản này mà trang vẫn cũ: không tự hỏi lại
+    if(!manual&&seen()===v.build){toast('Bản '+v.version+' chưa tải được. Bấm Kiểm tra cập nhật để thử lại.');return}
+    if(!confirm('AOMAGA CCDC – ĐÃ CÓ PHIÊN BẢN MỚI '+v.version+'\n'+v.releaseNotes+'\nCập nhật ngay? Dữ liệu đang nhập chưa lưu sẽ mất.'))return;
+    seen(v.build);
+    // Ghi đè bản lưu đệm của đúng địa chỉ app mở lúc khởi động
+    await Promise.all([location.pathname,'index.html','excel.js','firebase-config.js'].map(u=>fetch(u,{cache:'reload'})));
+    location.replace(location.pathname+'?v='+v.build);
+  }catch(e){if(manual)alert('Không kiểm tra được cập nhật')}finally{asking=false}
 }
 start();checkUpdate();setInterval(checkUpdate,9e5);
 </script></body></html>
