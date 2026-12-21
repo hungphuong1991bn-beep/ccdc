@@ -1,6 +1,6 @@
 {
  "name": "aomaga-ccdc",
- "version": "3.0.0",
+ "version": "3.1.0",
  "main": "electron/main.js",
  "author": "AOMAGA",
  "scripts": {

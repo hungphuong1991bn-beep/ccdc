@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quản lý CCDC</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1"><script src="firebase-config.js"></script>
+<script src="firebase-config.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:#eef1f2;--card:#fff;--ink:#17242b;--line:#c9d2d6;--cu:#a9531f}
 @media(prefers-color-scheme:dark){:root{--bg:#12191d;--card:#1b252b;--ink:#e6edf0;--line:#35454e;--cu:#e08a4f}}
@@ -28,6 +28,13 @@ header button{background:transparent;color:#fff;border:0;text-align:left}header 
 .bar{display:flex;gap:8px;align-items:center;margin:6px 0}.bar span{width:35%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{flex:1;background:var(--bg)}.bar i b{display:block;height:12px;background:var(--cu)}.bar em{font-style:normal}
 #nav button{display:flex;gap:8px;align-items:center}#nav button:hover{background:#ffffff1f}#nav svg{width:18px;height:18px;flex:none}
 @media(min-width:801px){.mini header{width:64px}.mini main{margin-left:64px}.mini header>:not(#nav):not(:first-child),.mini #nav span{display:none}}
+.box{border-radius:10px;padding:16px}button,input,select{border-radius:8px;min-height:40px}input[type=checkbox]{min-height:0;width:20px;height:20px}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}.kpi b{font-variant-numeric:tabular-nums}
+.wrap{border:1px solid var(--line);border-radius:10px;max-height:70vh;overflow:auto}th{position:sticky;top:0;background:var(--card)}th,td{border-width:0 0 1px;padding:9px 12px}
+#st{padding:4px 10px;border:1px solid currentColor;border-radius:99px;align-self:flex-start}
+@media(max-width:800px){header{flex-direction:row;align-items:center;padding:8px 12px}header>button:first-child,#clock{display:none}h1{width:100%;font-size:16px}#q{width:100%}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#10233f;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}#nav button{flex:1 0 72px;flex-direction:column;gap:2px;font-size:11px}
+main{padding:12px 12px 96px}input,select{font-size:16px}.box .row>*,#app>.row>*{flex:1 1 100%;min-width:0}.kpis{grid-template-columns:1fr 1fr}.bar span{width:45%}}
 @media print{body{background:#fff}header,main{display:none}#print{display:block}
 .tem{width:50mm;height:30mm;overflow:hidden;break-after:page;display:flex;padding:1mm;color:#000;background:#fff;font:bold 2.3mm/2.6mm "Times New Roman",serif}
 .tem .l{width:26mm;border:.3mm solid #000;display:flex;flex-direction:column}
@@ -46,19 +53,42 @@ const firebaseConfig=window.FB||{},APP_BUILD=0;
 let role='',me='',old=null;
 const status=t=>$('st').textContent=t;
 let ref=null,online=false;
-const ready=()=>{if(ref&&role==='viewer'){alert('Tài khoản chỉ có quyền xem');return false}if(!online)alert('Đang mất kết nối, chưa thể ghi dữ liệu');return online};
+const ready=()=>{if(busy){alert('Thao tác trước đang chờ máy chủ xác nhận');return false}if(ref&&role==='viewer'){alert('Tài khoản chỉ có quyền xem');return false}if(!online)alert('Đang mất kết nối, chưa thể ghi dữ liệu');return online};
 const CLASH='Dữ liệu vừa bị thay đổi ở nơi khác. Thao tác này CHƯA được lưu, hãy tải lại rồi làm lại.';
-function save(){
-  const base=db.ver||0;db.ver=base+1;const data=JSON.parse(JSON.stringify(db));
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
+// Gộp thay đổi của máy này lên dữ liệu mới nhất; trả undefined nếu cùng một tem/số đếm đã bị người khác sửa
+function merge(base,mine,cur){
+  const out=JSON.parse(JSON.stringify(cur));
+  for(const part of ['lots','kk']){const b=base[part]||{},m=mine[part]||{};out[part]=out[part]||{};
+    for(const k of new Set([...Object.keys(b),...Object.keys(m)])){
+      if(stable(b[k])===stable(m[k]))continue;
+      if(stable(out[part][k])!==stable(b[k]))return;
+      if(k in m)out[part][k]=m[k];else delete out[part][k]}}
+  const skip=new Set([...(base.log||[]),...(out.log||[])].map(l=>l.id));
+  out.log=[...(out.log||[]),...(mine.log||[]).filter(l=>!skip.has(l.id))];
+  out.ver=(out.ver||0)+1;return out;
+}
+let snap='{}',busy=false,stale=false;
+async function save(replace){
+  const data=JSON.parse(JSON.stringify(db));
   if(!ref){
-    const cur=JSON.parse(localStorage.getItem('ccdc_v2')||'null');
-    if((cur?.ver||0)!==base){alert(CLASH);return location.reload()}
-    return localStorage.setItem('ccdc_v2',JSON.stringify(data));
+    const cur=JSON.parse(localStorage.getItem('ccdc_v2')||'null'),base=db.ver||0;
+    if((cur?.ver||0)!==base){alert(CLASH);location.reload();return false}
+    data.ver=db.ver=base+1;localStorage.setItem('ccdc_v2',JSON.stringify(data));return true;
   }
-  status('Đang đồng bộ…');ref.transaction(cur=>cur===null||(cur.ver||0)===base?data:undefined,(e,ok)=>{status(e||!ok?'Đồng bộ thất bại':'Đã đồng bộ');if(e)alert('Lưu lỗi: '+e.message);else if(!ok)alert(CLASH)});
+  const base=JSON.parse(snap);busy=true;status('Đang đồng bộ, chờ máy chủ xác nhận…');
+  try{
+    const res=await ref.transaction(cur=>{
+      if(cur===null)return {...data,ver:(base.ver||0)+1};
+      if(replace)return (cur.ver||0)===(base.ver||0)?{...data,ver:(cur.ver||0)+1}:undefined;
+      return merge(base,data,cur)},undefined,false);
+    if(!res.committed)throw new Error(CLASH);
+    status('Đã đồng bộ');return true;
+  }catch(e){db=JSON.parse(snap);status('Lỗi đồng bộ');alert('CHƯA LƯU: '+e.message);return false}
+  finally{busy=false}
 }
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const table=(h,r)=>`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Chưa có dữ liệu</td></tr>`}</table></div>`;
 const field=(id,ph,type='text')=>`<input id="${id}" placeholder="${ph}" type="${type}">`;
 
@@ -74,7 +104,7 @@ function log(type,code,qty,before,after,from='',to='',loc=''){
 const holding=(code,who)=>db.log.filter(l=>l.code===code).reduce((s,l)=>
   s+(l.type==='Xuất'&&l.to===who?l.qty:l.type==='Trả'&&l.from===who?-l.qty:0),0);
 const history=list=>table(['Thời gian','Loại','Mã QR','Tên CCDC','SL','Tồn trước','Tồn sau','Người giao','Người nhận','Vị trí / Ghi chú'],
-  [...list].reverse().map(l=>[l.t,l.type,l.code,esc(db.lots[l.code]?.name),l.qty,l.before,l.after,esc(l.from),esc(l.to),esc(l.loc)]));
+  [...list].reverse().map(l=>[esc(l.t),esc(l.type),esc(l.code),esc(db.lots[l.code]?.name),esc(l.qty),esc(l.before),esc(l.after),esc(l.from),esc(l.to),esc(l.loc)]));
 
 const views=[
 ()=>{const L=Object.values(db.lots);
@@ -89,12 +119,12 @@ const views=[
 ()=>`<div class="box"><div class="row">${field('name','Tên CCDC')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button class="go" onclick="addLot()">Tạo lô mới</button></div></div>
   <div class="row"><button onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button></div>
   ${table(['<input type="checkbox" onclick="document.querySelectorAll(\'.pick\').forEach(c=>c.checked=this.checked)">','Mã QR','Tên CCDC','ĐVT','Tồn','Vị trí'],
-  Object.values(db.lots).map(x=>[`<input type="checkbox" class="pick" value="${x.code}">`,x.code,esc(x.name),esc(x.unit),x.qty,esc(x.loc)]))}`,
+  Object.values(db.lots).map(x=>[`<input type="checkbox" class="pick" value="${esc(x.code)}">`,esc(x.code),esc(x.name),esc(x.unit),x.qty,esc(x.loc)]))}`,
 ()=>{const g={};Object.values(db.lots).forEach(x=>{const k=x.name+'|'+x.unit;g[k]=g[k]||[esc(x.name),esc(x.unit),0,0];g[k][2]++;g[k][3]+=x.qty});
   return table(['Tên CCDC','ĐVT','Số lô','Tổng tồn'],Object.values(g))},
 ()=>`<div class="box"><p>Dòng đầu của file Excel cần có các cột: <b>Mã QR</b> (để trống nếu chưa có), <b>Tên CCDC</b>, <b>ĐVT</b>, <b>Số lượng</b>, <b>Vị trí</b>.</p>
   <input type="file" accept=".xlsx,.xls" onchange="importFile(this.files[0])"><p id="result"></p></div>`,
-()=>`<div class="row"><input placeholder="Lọc theo mã, tên, người, vị trí" oninput="filterLog(this.value.toLowerCase())"><button onclick="exportLog()">Xuất Excel</button></div><div id="hist">${history(db.log)}</div>`,
+()=>`<div class="row"><input id="lf" placeholder="Lọc theo mã, tên, người, vị trí" oninput="filterLog(this.value.toLowerCase())"><button onclick="exportLog()">Xuất Excel</button></div><div id="hist">${history(db.log)}</div>`,
 ()=>{const L=Object.values(db.lots).filter(x=>x.qty>0),done=Object.keys(db.kk).length;
   return `<div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button onclick="camera('kcode')">Quét bằng camera</button>${field('kqty','Số đếm thực tế','number')}<button class="go" onclick="count()">Ghi số đếm</button></div>
   <div id="reader" style="max-width:320px"></div>Đã đếm ${done}/${L.length} lô.</div>
@@ -103,14 +133,14 @@ const views=[
 ];
 const kkRows=()=>Object.values(db.lots).filter(x=>x.qty>0||db.kk[x.code]).map(x=>{const k=db.kk[x.code];
   return [x.code,x.name,x.loc,k?k.book:x.qty,k?k.actual:'Chưa đếm',k?+(k.actual-k.book).toFixed(3):'']});
-function count(){
+async function count(){
   if(!ready())return;
   const x=db.lots[parse(val('kcode')).code],q=Number(val('kqty'));
   if(!x||!(x.qty>0))return alert('Tem không tồn tại, đã xuất hoặc đã hết hiệu lực');
   if(val('kqty')===''||!(q>=0))return alert('Nhập số đếm thực tế (từ 0 trở lên)');
-  db.kk[x.code]={actual:q,book:x.qty};save();render();$('kcode').focus();
+  db.kk[x.code]={actual:q,book:x.qty};if(await save()){render();$('kcode').focus()}
 }
-function closeKK(){
+async function closeKK(){
   if(!ready())return;
   const list=Object.entries(db.kk);
   if(!list.length)return alert('Chưa đếm tem nào');
@@ -121,7 +151,7 @@ function closeKK(){
     if(k.actual===x.qty)return;
     const c=k.actual>0?child(x,k.actual):code;if(k.actual>0)made.push(c);
     log('Kiểm kê',c,round(k.actual-x.qty),x.qty,k.actual,'','',x.loc);x.qty=0});
-  db.kk={};save();render();
+  db.kk={};if(!await save()){render();return}render();
   if(skip.length)alert('Đã đổi số sau khi đếm, cần đếm lại: '+skip.join(', '));
   if(made.length&&confirm(`Có ${made.length} tem mới do chênh lệch. In ngay?`))printTags(made);
 }
@@ -149,7 +179,7 @@ function camera(target='scan'){
   if(cam)return;
   if(!window.Html5QrcodeScanner)return alert('Chưa tải được thư viện quét');
   cam=new Html5QrcodeScanner('reader',{fps:10,qrbox:200});
-  cam.render(text=>{$(target).value=text;if(target==='scan')pick(text);else $('kqty').focus();cam.clear();cam=null});
+  cam.render(text=>{$(target).value=text;if(target==='scan')pick(text);else $('kqty').focus();cam.clear();cam=null;if(stale){stale=false;const v=$(target).value,n=$('kqty')?.value;render();$(target).value=v;if(n)$('kqty').value=n;if(target==='scan')pick(v)}});
 }
 const round=n=>+n.toFixed(3);
 function child(x,q){
@@ -158,8 +188,8 @@ function child(x,q){
   const code=root+'-'+String(n).padStart(2,'0');
   db.lots[code]={code,name:x.name,unit:x.unit,qty:q,loc:x.loc,parent:x.code};return code;
 }
-function done(codes,msg){
-  save();const code=sel;render();if(code)pick(code);
+async function done(codes,msg){
+  if(!await save()){render();return}const code=sel;render();if(code)pick(code);
   if(codes.length){$('info').insertAdjacentHTML('beforeend',`<p>${msg} ${codes.join(', ')} <button class="go" id="pnew">In tem mới</button></p>`);$('pnew').onclick=()=>printTags(codes)}
 }
 function issue(){
@@ -188,11 +218,11 @@ function splitTag(){
   const made=p.map(q=>{const c=child(x,q);log('Tách',c,q,0,q,'','',x.loc);return c});
   log('Tách',x.code,x.qty,x.qty,0,'','',x.loc);x.qty=0;done(made,'Gỡ tem mẹ. Tem con:');
 }
-function addLot(){
+async function addLot(){
   if(!ready())return;
   const name=val('name'),unit=val('unit'),q=+val('qty'),loc=val('loc');
   if(!name||!unit||!loc||!(q>0))return alert('Nhập đủ tên, ĐVT, vị trí và số lượng lớn hơn 0');
-  const code=newCode();db.lots[code]={code,name,unit,qty:q,loc};log('Nhập',code,q,0,q,'','',loc);save();render();
+  const code=newCode();db.lots[code]={code,name,unit,qty:q,loc};log('Nhập',code,q,0,q,'','',loc);if(await save())render();
 }
 async function importFile(f){
   if(!f||!ready())return;
@@ -210,7 +240,7 @@ async function importFile(f){
     const old=db.lots[code];old?updated++:added++;
     db.lots[code]={code,name,unit,qty:q,loc};log('Tồn đầu kỳ',code,q,old?.qty||0,q,'','',loc);
   });
-  save();$('result').innerHTML=`Thêm mới ${added} lô, cập nhật ${updated} lô, lỗi ${errors.length} dòng.<br>${errors.map(esc).join('<br>')}`;
+  if(!await save())return;$('result').innerHTML=`Thêm mới ${added} lô, cập nhật ${updated} lô, lỗi ${errors.length} dòng.<br>${errors.map(esc).join('<br>')}`;
 }
 function editInfo(){
   if(!ready())return;
@@ -275,10 +305,10 @@ function start(){
       if(!v)try{v=JSON.parse(localStorage.getItem('ccdc_v2'))}catch(e){}
       if(v&&confirm('Chuyển dữ liệu cũ sang kho dùng chung? File sao lưu sẽ được tải về trước.')){backup(v);v.ver=v.ver||1;await ref.transaction(c=>c===null?v:undefined)}
     }
-    ref.on('value',s=>{const v=s.val()||{};db={lots:v.lots||{},log:v.log||[],kk:v.kk||{},ver:v.ver||0};
+    ref.on('value',s=>{const v=s.val()||{};db={lots:v.lots||{},log:v.log||[],kk:v.kk||{},ver:v.ver||0};snap=JSON.stringify(db);if(cam){stale=true;return}
       // giữ dữ liệu đang nhập khi thiết bị khác cập nhật
-      const keep=[...document.querySelectorAll('#app input[id]:not([type=file]),#app select[id]')].map(e=>[e.id,e.value]),f=document.activeElement?.id,c=sel;
-      render();if(tab===1&&c)pick(c);keep.forEach(([i,x])=>{if($(i))$(i).value=x});if(f&&$(f))$(f).focus()},e=>alert('Không đọc được dữ liệu: '+e.message));
+      const keep=[...document.querySelectorAll('#app input[id]:not([type=file]),#app select[id]')].map(e=>[e.id,e.value]),f=document.activeElement?.id,c=sel,ticked=new Set([...document.querySelectorAll('.pick:checked')].map(e=>e.value));
+      render();if(tab===1&&c)pick(c);keep.forEach(([i,x])=>{if($(i))$(i).value=x});document.querySelectorAll('.pick').forEach(e=>e.checked=ticked.has(e.value));if($('lf'))filterLog($('lf').value.toLowerCase());if(f&&$(f))$(f).focus()},e=>alert('Không đọc được dữ liệu: '+e.message));
   });
 }
 // Dashboard V3
@@ -330,7 +360,7 @@ async function restore(f){
   let d;try{d=JSON.parse(await f.text())}catch(e){}
   if(!d?.lots||!Array.isArray(d.log))return alert('File sao lưu không hợp lệ');
   if(!confirm('Thay toàn bộ dữ liệu bằng file này? Dữ liệu hiện tại sẽ được tải về trước.'))return;
-  backup(db);d.ver=db.ver;db=d;db.kk=d.kk||{};save();render();
+  backup(db);d.ver=db.ver;db=d;db.kk=d.kk||{};await save(true);render();
 }
 $('q').onkeydown=e=>{if(e.key!=='Enter'||(ref===null&&firebaseConfig.apiKey))return;const q=val('q');
   if(db.lots[parse(q).code]){tab=1;render();pick(q)}else{tab=5;render();filterLog(q.toLowerCase())}};
@@ -340,7 +370,7 @@ const ICONS=['layout-dashboard','qr-code','package','list','upload','history','c
 function backup(d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ccdc-backup-'+Date.now()+'.json';a.click()}
 async function checkUpdate(manual){
   try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();
-    if(v.build>APP_BUILD){if(confirm('AOMAGA CCDC – ĐÃ CÓ PHIÊN BẢN MỚI '+v.version+'\n'+v.releaseNotes+'\nCập nhật ngay? Dữ liệu đang nhập chưa lưu sẽ mất.'))location.reload()}
+    if(v.build>APP_BUILD){if(confirm('AOMAGA CCDC – ĐÃ CÓ PHIÊN BẢN MỚI '+v.version+'\n'+v.releaseNotes+'\nCập nhật ngay? Dữ liệu đang nhập chưa lưu sẽ mất.'))location.replace('?v='+v.build)}
     else if(manual)alert('Đang dùng bản mới nhất')}catch(e){if(manual)alert('Không kiểm tra được cập nhật')}
 }
 start();checkUpdate();setInterval(checkUpdate,9e5);
