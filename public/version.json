@@ -1,13 +1,11 @@
 {
- "version": "4.3.0",
+ "version": "4.4.0",
  "build": 0,
  "releaseDate": "2026-12-21",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Hiển thị phiên bản và cửa sổ cập nhật mới",
+ "releaseNotes": "Giao diện thanh bên mới",
  "notes": [
-  "Hiển thị phiên bản và số build trong menu",
-  "Cửa sổ cập nhật mới, bắt buộc cập nhật trước khi dùng tiếp",
-  "Sửa lỗi hỏi cập nhật lặp lại",
-  "Báo cáo Excel thiết kế mới"
+  "Thanh bên hiện đại hơn: trạng thái đồng bộ và nút thao tác gọn",
+  "Bỏ dòng Không đăng nhập ở thanh bên và Dashboard"
  ]
 }

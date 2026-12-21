@@ -51,6 +51,10 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 @media(max-width:800px){#app.t1{grid-template-columns:minmax(0,1fr)}.tabs .danger{margin:0}dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:16px 16px 0 0}}
 @media screen and (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1322;--card:#141e33;--ink:#e8ecf5;--mute:#98a4bd;--line:#26334e}th{background:#19243b}tr:hover td{background:#1b2945}.bad,#app.t1 .bad{color:#ff8a95}}
 #upd{text-align:center;width:min(480px,94vw);padding:24px}#upd::backdrop{background:#101b33e6}#upd ul{text-align:left;max-height:30vh;overflow:auto}#upd .go{width:100%}#upd dl{grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:800px){#upd{margin:auto;width:94vw;border-radius:16px}}
+#side{background:linear-gradient(180deg,#14213d,#0d162b)}#nav button{border-radius:10px;padding:9px 12px}#nav button.on{background:linear-gradient(90deg,#315ef6,#2a4fd0);box-shadow:0 6px 16px #315ef640}
+.foot{border:0;gap:8px;padding-top:14px}.sync{background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px;padding:9px 12px}.sync:has(#st:empty){display:none}#st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px;box-shadow:0 0 0 3px #ffffff14}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px}#who{display:contents}.mail{grid-column:1/-1;color:#a9b4cc}
+#side .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;font-size:11px;background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px}#side .acts button:hover{background:#315ef633;border-color:#315ef6}#ver{text-align:center;color:#7381a0}
 @page{size:50mm 30mm;margin:0}
 @media print{body{background:#fff}#side,#top,#bar,main{display:none}#print{display:block}
 .tem{width:50mm;height:30mm;overflow:hidden;break-after:page;display:flex;padding:1mm;color:#000;background:#fff;font:bold 2.3mm/2.6mm "Times New Roman",serif}
@@ -61,13 +65,13 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 .tem .r{width:22mm;border:.3mm solid #000;border-left:0;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;font:bold 1.7mm/2.4mm Arial,sans-serif}
 .tem img{width:19mm;height:19mm;margin-bottom:1.5mm;image-rendering:pixelated}}
 </style></head><body>
-<aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><small id="st" role="status"></small><small id="who"></small><small id="ver"></small><button onclick="firebase.database().goOffline();firebase.database().goOnline()">Đồng bộ lại</button><button onclick="checkUpdate(true)">Kiểm tra cập nhật</button></div></aside>
+<aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div><small id="ver"></small></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, người, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.3.0';
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.4.0';
 let mustUpdate=false;
 let role='',me='',old=null;
 const status=t=>{const e=$('st');e.textContent=t;e.style.color=/Lỗi|Mất/.test(t)?'#ff7b72':/Đang|Chờ/.test(t)?'#f2b84b':'#5fd08a'};
@@ -349,7 +353,7 @@ async function startOpen(){
   firebase.initializeApp({databaseURL:firebaseConfig.databaseURL});
   firebase.database().ref('.info/connected').on('value',s=>{online=s.val()===true;status(online?'Trực tuyến':busy?'Chờ đồng bộ: chưa được xác nhận':wasOnline?'Mất kết nối, đang kết nối lại…':'Đang kết nối…');wasOnline=wasOnline||online});
   role='staff';me='Không đăng nhập';ref=firebase.database().ref('ccdc_shared');
-  $('who').innerHTML='Không đăng nhập <button onclick="backup(db)">Tải sao lưu</button>';
+  $('who').innerHTML='<button title="Tải file sao lưu" onclick="backup(db)"><i data-lucide="hard-drive-download"></i>Sao lưu</button>';
   render();
   try{let local=null;try{local=JSON.parse(localStorage.getItem('ccdc_v2'))}catch(e){}
     if(local?.log?.length&&!(await ref.get()).exists()&&confirm('Đưa dữ liệu đang lưu trên máy này lên máy chủ?'))await ref.transaction(c=>c===null?{...local,ver:local.ver||1}:undefined);
@@ -369,7 +373,7 @@ function start(){
     role=(await root.ref('roles/'+u.uid).get()).val();
     TABS.length=7;if(role==='admin')TABS.push('Quản trị');if(tab>=TABS.length)tab=0;
     if(!role){ref=null;db={lots:{},log:[],kk:{}};$('app').textContent='Tài khoản chưa được cấp quyền hoặc đã bị khóa. UID: '+u.uid;return}
-    $('who').innerHTML=esc(me)+' ('+esc(role)+') <button onclick="firebase.auth().signOut()">Đăng xuất</button>';
+    $('who').innerHTML='<small class="mail">'+esc(me)+' ('+esc(role)+')</small><button onclick="firebase.auth().signOut()"><i data-lucide="log-out"></i>Đăng xuất</button>';
     ref=root.ref('ccdc_shared');$('app').innerHTML='<p class="box">Đang tải dữ liệu…</p>';
     if(role==='admin'&&!(await ref.get()).exists()){
       let v=(await root.ref('ccdc/'+u.uid).get()).val();
@@ -392,7 +396,7 @@ views[0]=()=>{
   const byMonth=types=>sum(db.log.filter(l=>types.includes(l.type)&&month(l)),month,l=>l.qty).sort().slice(-6);
   const top=a=>a.filter(d=>d[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,8);
   const I={'Loại CCDC':['boxes','Theo tên khác nhau'],'Số lượng tồn kho':['package','Còn trong kho'],'Số lượng đang sử dụng':['user-check','Chưa trả lại'],'Tem đang bàn giao':['tag','Đã xuất'],'Tổng tem':['qr-code','Gồm cả tem hết hiệu lực'],'Hỏng':['wrench','Số lượng đã ghi nhận','warn'],'Mất':['search-x','Số lượng đã ghi nhận','bad'],'Thanh lý':['trash-2','Số lượng đã ghi nhận'],'Lô chưa kiểm kê':['clipboard-list','Trong đợt hiện tại','warn']};
-  return `<div class="hero"><h3>Xin chào, ${esc(me||'bạn')}</h3><p>${new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Đã kiểm kê ${stock.filter(x=>db.kk[x.code]).length}/${stock.length} lô đang tồn.</p></div><div class="grid kpis">${k.map(([n,v])=>`<div class="box kpi ${v?I[n][2]||'':''}"><i data-lucide="${I[n][0]}"></i> ${n}<b>${v}</b><small>${I[n][1]}</small></div>`).join('')}</div><div class="grid">
+  return `<div class="hero"><h3>Xin chào${me.includes('@')?', '+esc(me):''}</h3><p>${new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Đã kiểm kê ${stock.filter(x=>db.kk[x.code]).length}/${stock.length} lô đang tồn.</p></div><div class="grid kpis">${k.map(([n,v])=>`<div class="box kpi ${v?I[n][2]||'':''}"><i data-lucide="${I[n][0]}"></i> ${n}<b>${v}</b><small>${I[n][1]}</small></div>`).join('')}</div><div class="grid">
   ${bars('Tồn kho theo tên CCDC (8 lớn nhất)',top(sum(stock,x=>x.name,x=>x.qty)))}
   ${bars('Tồn kho theo bộ phận',top(sum(stock,x=>x.dept||'Chưa gán',x=>x.qty)))}
   ${bars('Nhập theo tháng',byMonth(['Nhập','Tồn đầu kỳ']))}
