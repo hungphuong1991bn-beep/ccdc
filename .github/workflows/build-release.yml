@@ -1,7 +1,7 @@
 name: release
 on: {push: {tags: ['v*']}, workflow_dispatch: {}}
 permissions: {contents: write}
-env: {APP_URL: '${{ vars.APP_URL }}'}
+env: {APP_URL: "${{ vars.APP_URL || 'https://hungphuong1991bn-beep.github.io/ccdc/' }}"}
 jobs:
   apk:
     runs-on: ubuntu-latest
