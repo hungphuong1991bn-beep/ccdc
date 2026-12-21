@@ -40,3 +40,6 @@ Lưu ý đặt tên: source bạn gửi đã ở version 4.4.0 nên app được
 
 ## Cấu trúc repo (quan trọng cho CI)
 Workflow `pages.yml` chạy `test -f public/index.html` nên thư mục `public/`, `.github/`, `database.rules.json` phải nằm Ở GỐC repo. Zip tải từ GitHub có thêm thư mục bọc `ccdc-main/`: hãy giải nén rồi copy NỘI DUNG bên trong (không phải cả thư mục `ccdc-main`) vào gốc repo. Giữ `APP_BUILD=0` trong index.html, CI tự thay bằng số lần chạy.
+
+## Sửa lỗi camera (bản bổ sung)
+Viết lại hàm quét camera trong index.html: tự thoát trạng thái kẹt sau lỗi, thông báo rõ nguyên nhân (bị chặn quyền, không có camera, camera đang bận, trình duyệt trong Zalo/Facebook), nút "Tắt camera", và nút "Quét từ ảnh" (chụp tem bằng app camera của máy rồi đọc QR) dùng được cả khi trình duyệt chặn camera trực tiếp.

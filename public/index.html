@@ -205,7 +205,7 @@ const views=[
   return `<div class="row">${[['Loại CCDC',new Set(L.map(x=>x.name)).size],['Tem còn trong kho',L.filter(x=>x.qty>0).length],...['Hỏng','Mất','Thanh lý'].map(t=>[t,db.log.reduce((a,l)=>a+(l.type===t?l.qty:0),0)])]
   .map(k=>`<div class="box kpi">${k[0]}<b>${k[1]}</b></div>`).join('')}</div><h3>Giao dịch gần nhất</h3>${history(db.log.slice(-10))}`},
 ()=>{const P=(i,h)=>`<div class="pane" ${i===act?'':'hidden'}>${h}</div>`;
-  return `<section class="box scan"><h3>Quét tem QR</h3><div id="reader"></div>${field('scan','Gõ hoặc quét mã rồi Enter')}<button class="go" onclick="camera()"><i data-lucide="scan-line"></i> Mở camera</button></section>
+  return `<section class="box scan"><h3>Quét tem QR</h3><div id="reader"></div>${field('scan','Gõ hoặc quét mã rồi Enter')}<button class="go" onclick="camera()"><i data-lucide="scan-line"></i> Mở camera</button>${photoBtn('scan')}</section>
   <section class="box" id="info"><p class="empty">Chưa chọn tem. Quét mã QR để xem thông tin và thao tác.</p></section>
   <section class="box ops"><div class="tabs">${['Xuất / trả','Tách tem','Điều chuyển','Sửa thông tin','Mất / hỏng'].map((t,i)=>`<button class="${i===act?'on':''} ${i===4?'danger':''}" onclick="setAct(${i})">${t}</button>`).join('')}</div>
   ${P(0,`<div class="row">${field('loc','Vị trí')}<button class="go" onclick="issue()">Xuất nguyên tem</button></div><div class="row">${field('qty','Số lượng trả','number')}<button onclick="giveBack()">Nhận trả</button></div>`)}
@@ -223,7 +223,7 @@ const views=[
   <input type="file" accept=".xlsx,.xls" onchange="importFile(this.files[0])"><p id="result"></p></div>`,
 ()=>`<div class="row"><input id="lf" placeholder="Lọc theo mã, tên, người, vị trí" oninput="later()"><label>Từ <input id="d1" type="date" onchange="filterLog()"></label><label>Đến <input id="d2" type="date" onchange="filterLog()"></label><button onclick="exportLog()">Xuất Excel</button></div><div id="hist">${history(db.log)}</div>`,
 ()=>{const L=Object.values(db.lots).filter(x=>x.qty>0),done=Object.keys(db.kk).length;
-  return `<div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button onclick="camera('kcode')">Quét bằng camera</button>${field('kqty','Số đếm thực tế','number')}<button class="go" onclick="count()">Ghi số đếm</button></div>
+  return `<div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button onclick="camera('kcode')">Quét bằng camera</button>${photoBtn('kcode')}${field('kqty','Số đếm thực tế','number')}<button class="go" onclick="count()">Ghi số đếm</button></div>
   <div id="reader" style="max-width:320px"></div>Đã đếm ${done}/${L.length} lô.</div>
   <div class="row"><button onclick="exportKK()">Xuất Excel</button><button class="go" onclick="closeKK()">Chốt kiểm kê</button></div>
   ${table(['Mã QR','Tên CCDC','Vị trí','Sổ sách','Thực tế','Chênh lệch'],kkRows().map(r=>r.map(esc)))}`}
@@ -272,7 +272,7 @@ async function closeKK(){
   if(made.length&&confirm(`Có ${made.length} tem mới do chênh lệch. In ngay?`))printTags(made);
 }
 function render(){
-  if(cam){cam.clear().catch(()=>{});cam=null}
+  if(cam)camStop()
   $('nav').innerHTML=TABS.map((t,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};sel='';render()" title="${t}"><i data-lucide="${ICONS[i]}"></i><span>${t}</span></button>`).join('');
   $('title').textContent=TABS[i0()];
   const G={0:'Tổng quan',1:'Nghiệp vụ',5:'Theo dõi',7:'Hệ thống'};
@@ -316,12 +316,41 @@ const ask=msg=>new Promise(res=>{const before=db,d=document.createElement('dialo
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));
   d.onclose=()=>{d.remove();if(d.returnValue!=='1')return res(false);if(db!==before){alert('Dữ liệu vừa thay đổi ở nơi khác. Chưa lưu gì, hãy kiểm tra lại rồi làm lại.');return res(false)}res(ready())};
   document.body.append(d);d.showModal()});
-function camera(target='scan'){
-  if(cam)return;
-  if(!window.Html5QrcodeScanner)return alert('Chưa tải được thư viện quét');
-  cam=new Html5QrcodeScanner('reader',{fps:10,qrbox:200});
-  cam.render(text=>{$(target).value=text;if(target==='scan')pick(text);else $('kqty').focus();cam.clear();cam=null;if(stale){stale=false;const v=$(target).value,n=$('kqty')?.value;render();$(target).value=v;if(n)$('kqty').value=n;if(target==='scan')pick(v)}});
+async function camStop(){const c=cam;cam=null;if(c){try{await c.stop()}catch(e){}try{c.clear()}catch(e){}}const r=$('reader');if(r)r.innerHTML='';$('camstop')?.remove()}
+function camGot(text,target){
+  $(target).value=text;if(target==='scan')pick(text);else $('kqty')?.focus();
+  if(stale){stale=false;const v=$(target).value,n=$('kqty')?.value;render();$(target).value=v;if(n)$('kqty').value=n;if(target==='scan')pick(v)}
 }
+function camError(e){
+  const m=String(e&&(e.name||e.message)||e);
+  if(/NotAllowed|Permission|denied/i.test(m))return 'Camera đang bị chặn. Bấm biểu tượng ổ khóa cạnh địa chỉ web > Quyền/Cài đặt trang > Camera > Cho phép, rồi tải lại trang. Trên iPhone: Cài đặt > Safari > Camera > Hỏi/Cho phép.';
+  if(/NotFound|DevicesNotFound|no camera/i.test(m))return 'Không tìm thấy camera trên thiết bị.';
+  if(/NotReadable|TrackStart|in use/i.test(m))return 'Camera đang được ứng dụng khác sử dụng. Đóng ứng dụng đó rồi thử lại.';
+  return 'Không mở được camera ('+m.slice(0,80)+'). Dùng nút "Quét từ ảnh" hoặc gõ mã.';
+}
+async function camera(target='scan'){
+  if(cam){await camStop();return}
+  if(!window.Html5Qrcode)return alert('Chưa tải được thư viện quét (kiểm tra mạng). Dùng nút "Quét từ ảnh" hoặc gõ mã.');
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return alert('Trình duyệt không cho mở camera trực tiếp (cần HTTPS và Chrome/Safari). Hãy dùng nút "Quét từ ảnh" hoặc mở trang bằng Chrome/Safari.');
+  if(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(navigator.userAgent))alert('Bạn đang mở trong trình duyệt của ứng dụng (Zalo/Facebook...), thường chặn camera. Nếu không mở được, hãy chọn "Mở bằng Chrome/Safari" hoặc dùng "Quét từ ảnh".');
+  const r=$('reader');r.innerHTML='';const h=new Html5Qrcode('reader');cam=h;
+  r.insertAdjacentHTML('afterend','<button id="camstop" onclick="camStop()">Tắt camera</button>');
+  const cfg={fps:10,qrbox:(w,hh)=>{const q=Math.floor(Math.min(w,hh)*.7);return {width:q,height:q}}},ok=async text=>{if(cam!==h)return;await camStop();camGot(text,target)};
+  try{await h.start({facingMode:'environment'},cfg,ok,()=>{})}
+  catch(e1){
+    try{const cs=await Html5Qrcode.getCameras();if(!cs.length)throw e1;await h.start(cs[cs.length-1].id,cfg,ok,()=>{})}
+    catch(e2){await camStop();alert(camError(e2||e1))}
+  }
+}
+// Dự phòng: chụp ảnh tem rồi đọc QR (chạy cả khi trình duyệt chặn camera trực tiếp)
+async function scanPhoto(inp,target='scan'){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  if(!window.Html5Qrcode)return alert('Chưa tải được thư viện quét (kiểm tra mạng).');
+  await camStop();const h=new Html5Qrcode('reader');
+  try{const t=await h.scanFile(f,false);try{h.clear()}catch(e){}camGot(t,target)}
+  catch(e){try{h.clear()}catch(x){}alert('Không đọc được QR trong ảnh. Chụp gần hơn, đủ sáng, QR nằm trọn trong ảnh.')}
+}
+const photoBtn=t=>`<button type="button" onclick="this.nextElementSibling.click()">Quét từ ảnh</button><input type="file" accept="image/*" capture="environment" hidden onchange="scanPhoto(this,'${t}')">`;
 const round=n=>+n.toFixed(3);
 function child(x,q){
   const root=x.code.slice(0,16);
