@@ -25,7 +25,7 @@
    },
    "lots": {
     "$c": {
-     ".validate": "newData.hasChildren(['code','name','unit','qty']) && newData.child('qty').isNumber() && newData.child('qty').val() >= 0"
+     ".validate": "newData.hasChildren(['code','name','unit','qty']) && newData.child('qty').isNumber() && newData.child('qty').val() >= 0 && (!newData.child('nvl').exists() || (newData.child('nvl').isString() && newData.child('nvl').val().length <= 60)) && (!newData.child('model').exists() || (newData.child('model').isString() && newData.child('model').val().length <= 80)) && (!newData.child('deleted').exists() || newData.child('deleted').val() === true)"
     }
    }
   },
