@@ -1,7 +1,7 @@
 {
- "version": "3.1.0",
+ "version": "4.1.0",
  "build": 0,
  "releaseDate": "2026-12-21",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Giảm xung đột khi nhiều người thao tác, chỉ in tem sau khi đã lưu, giao diện điện thoại mới"
+ "releaseNotes": "Màn Xử lý tem QR mới, hộp thoại xác nhận, giao diện tối"
 }
