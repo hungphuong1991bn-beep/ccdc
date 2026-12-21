@@ -46,6 +46,7 @@ td{display:flex;justify-content:space-between;gap:12px;border:0;white-space:norm
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 input[type=file]{max-width:100%}.grid>*,#app>*{min-width:0}p,li{overflow-wrap:anywhere}
 #st:empty{display:none}@media(max-width:800px){header{border-right:0;border-bottom:3px solid var(--cu)}}
+.kpi svg{width:18px;height:18px;vertical-align:-3px;color:var(--cu)}
 @media print{body{background:#fff}header,main{display:none}#print{display:block}
 .tem{width:50mm;height:30mm;overflow:hidden;break-after:page;display:flex;padding:1mm;color:#000;background:#fff;font:bold 2.3mm/2.6mm "Times New Roman",serif}
 .tem .l{width:26mm;border:.3mm solid #000;display:flex;flex-direction:column}
@@ -127,7 +128,7 @@ const views=[
   <div class="box"><h3>Xuất hoặc trả</h3><div class="row">${field('loc','Vị trí')}</div><div class="row"><button class="go" onclick="issue()">Xuất nguyên tem</button>${field('qty','Số lượng trả','number')}<button onclick="giveBack()">Nhận trả</button></div></div>
   <div class="box"><h3>Tách tem</h3><div class="row">${field('parts','Ví dụ: 6+4')}<button onclick="splitTag()">Tách</button></div></div>
   <div class="box"><h3>Sửa thông tin (mọi tem cùng tên, ĐVT)</h3><div class="row">${field('ename','Tên mới')}${field('eunit','ĐVT mới')}<button onclick="editInfo()">Lưu sửa</button></div></div>
-  <div class="box"><h3>Điều chuyển</h3><div class="row">${field('nloc','Vị trí mới')}${field('dept','Bộ phận mới')}${field('who','Người thực hiện')}<button onclick="transfer()">Điều chuyển</button></div></div>
+  <div class="box"><h3>Điều chuyển</h3><div class="row">${field('nloc','Vị trí mới')}${field('dept','Bộ phận mới')}${field('actor','Người thực hiện')}<button onclick="transfer()">Điều chuyển</button></div></div>
   <div class="box"><h3>Báo mất, hỏng, thanh lý</h3><div class="row"><select id="kind"><option>Hỏng</option><option>Mất</option><option>Thanh lý</option></select>${field('bqty','Số lượng','number')}${field('why','Lý do')}${field('by','Người báo')}<button onclick="writeOff()">Ghi nhận</button></div></div>`,
 ()=>`<div class="box"><div class="row">${field('name','Tên CCDC')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button class="go" onclick="addLot()">Tạo lô mới</button></div></div>
   <div class="row"><button onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button></div>
@@ -290,7 +291,7 @@ function editInfo(){
 }
 function transfer(){
   if(!ready())return;
-  const x=db.lots[sel],loc=val('nloc'),dept=val('dept'),who=val('who');
+  const x=db.lots[sel],loc=val('nloc'),dept=val('dept'),who=val('actor');
   if(!x||!(x.qty>0))return alert('Hãy quét tem còn trong kho');
   if(!(loc||dept)||!who)return alert('Nhập vị trí hoặc bộ phận mới, và người thực hiện');
   if(!confirm(`Điều chuyển ${x.code}?`))return;
@@ -361,7 +362,7 @@ views[0]=()=>{
   const month=l=>{const m=String(l.t).match(/\d+\/(\d+)\/(\d{4})/);return m?m[2]+'-'+m[1].padStart(2,'0'):''};
   const byMonth=types=>sum(db.log.filter(l=>types.includes(l.type)&&month(l)),month,l=>l.qty).sort().slice(-6);
   const top=a=>a.filter(d=>d[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,8);
-  return `<div class="grid kpis">${k.map(x=>`<div class="box kpi">${x[0]}<b>${x[1]}</b></div>`).join('')}</div><div class="grid">
+  return `<div class="grid kpis">${k.map((x,i)=>`<div class="box kpi"><i data-lucide="${['boxes','package','user-check','tag','wrench','search-x','trash-2','clipboard-list'][i]}"></i> ${x[0]}<b>${x[1]}</b></div>`).join('')}</div><div class="grid">
   ${bars('Tồn kho theo tên CCDC (8 lớn nhất)',top(sum(stock,x=>x.name,x=>x.qty)))}
   ${bars('Tồn kho theo bộ phận',top(sum(stock,x=>x.dept||'Chưa gán',x=>x.qty)))}
   ${bars('Nhập theo tháng',byMonth(['Nhập','Tồn đầu kỳ']))}

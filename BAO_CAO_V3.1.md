@@ -45,3 +45,19 @@ Chưa thử: từng nút thao tác, icon, camera, in tem, Excel, Firebase, APK/E
 
 ## Vẫn chưa làm
 Chia nhỏ cấu trúc Firebase theo module (cần migration và môi trường thử); chặn xóa lịch sử bằng rules.
+
+## Đợt 3: bấm thử chức năng
+- **Đã sửa lỗi có từ V3.0:** Điều chuyển không chạy vì trùng `id="who"`.
+- Thêm biểu tượng cho thẻ số liệu Dashboard.
+- Đạt ở chế độ cục bộ trên Chromium: tạo lô, xuất, trả một phần, tách, điều chuyển, sửa, hỏng/mất/thanh lý, đếm và chốt kiểm kê, 3 nút xuất Excel, import có dòng lỗi, lọc lịch sử, trang in 50×30mm.
+- Chưa thử: camera quét thật, máy in thật, đăng nhập và phân quyền, Quản trị, sao lưu/khôi phục, Firebase, APK/EXE, Actions.
+
+## Rủi ro đã rà soát
+| Rủi ro | Tình trạng |
+|---|---|
+| Người thao tác đồng thời bị từ chối lẫn nhau | Đã giảm: gộp theo từng tem |
+| In tem trước khi máy chủ xác nhận | Đã sửa |
+| Chèn mã HTML qua dữ liệu lịch sử | Đã sửa |
+| Điều chuyển bị lỗi | Đã sửa |
+| Ghi cả khối `ccdc_shared`, tải lại toàn bộ lịch sử | Còn, cần chia module và migration |
+| Admin/staff xóa được lịch sử qua truy cập trực tiếp | Còn, cần đổi cấu trúc và rules |
