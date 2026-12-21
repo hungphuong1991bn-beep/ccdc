@@ -1,0 +1,32 @@
+{
+ "rules": {
+  "roles": {
+   "$u": {
+    ".read": "auth.uid === $u"
+   },
+   ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'",
+   ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'"
+  },
+  "ccdc": {
+   "$u": {
+    ".read": "auth.uid === $u"
+   }
+  },
+  "ccdc_shared": {
+   ".read": "auth != null && root.child('roles').child(auth.uid).val() != null",
+   ".write": "auth != null && newData.exists() && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child(auth.uid).val() === 'staff')",
+   ".validate": "!data.exists() || newData.child('ver').val() === data.child('ver').val() + 1",
+   "log": {
+    "$i": {
+     "$f": {
+      ".validate": "!data.exists() || newData.val() === data.val()"
+     }
+    }
+   }
+  },
+  "users": {
+   ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'",
+   ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'"
+  }
+ }
+}

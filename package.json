@@ -1,0 +1,30 @@
+{
+ "name": "aomaga-ccdc",
+ "version": "3.0.0",
+ "main": "electron/main.js",
+ "author": "AOMAGA",
+ "scripts": {
+  "start": "electron ."
+ },
+ "devDependencies": {
+  "electron": "^38.0.0",
+  "electron-builder": "^26.0.0",
+  "@capacitor/cli": "^7.0.0",
+  "@capacitor/assets": "^3.0.0"
+ },
+ "dependencies": {
+  "@capacitor/core": "^7.0.0",
+  "@capacitor/android": "^7.0.0"
+ },
+ "build": {
+  "appId": "vn.aomaga.ccdc",
+  "productName": "AOMAGA CCDC",
+  "files": [
+   "electron/**"
+  ],
+  "win": {
+   "target": "nsis"
+  },
+  "icon": "assets/logo.png"
+ }
+}

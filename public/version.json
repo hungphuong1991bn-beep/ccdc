@@ -1,0 +1,7 @@
+{
+ "version": "3.0.0",
+ "build": 0,
+ "releaseDate": "2026-12-21",
+ "minimumVersion": "3.0.0",
+ "releaseNotes": "Đồng bộ dùng chung, phân quyền, tự cập nhật"
+}
