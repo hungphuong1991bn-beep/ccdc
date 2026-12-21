@@ -22,3 +22,7 @@ Mới kiểm tra cú pháp JavaScript. Firebase thật, rules, hai thiết bị,
 
 ## Quản trị
 Admin đầu tiên vẫn thêm `roles/<UID>` bằng Console; các tài khoản sau tạo ở tab Quản trị. Cập nhật lại rules cho bản này. Khôi phục chỉ được Firebase chấp nhận khi lịch sử trong file không mâu thuẫn với lịch sử hiện tại.
+
+## GitHub Pages
+Settings > Pages > Source: GitHub Actions. Thêm github.io vào Firebase Authentication > Authorized domains. APP_URL = https://hungphuong1991bn-beep.github.io/ccdc/
+Workflow `pages` thay cho `deploy` (Firebase Hosting).
