@@ -12,6 +12,7 @@ jobs:
       - env: {CFG: '${{ secrets.FIREBASE_CONFIG_JSON }}'}
         run: |
           test -f public/index.html
+          node -e "const h=require('fs').readFileSync('public/index.html','utf8');for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])"
           if [ -n "$CFG" ]; then echo "window.FB=$CFG;" > public/firebase-config.js; fi
           sed -i "s/APP_BUILD=0/APP_BUILD=$GITHUB_RUN_NUMBER/" public/index.html
           sed -i -E "s/\"build\": *[0-9]+/\"build\": $GITHUB_RUN_NUMBER/" public/version.json
