@@ -22,6 +22,11 @@
       ".validate": "!data.exists() || newData.val() === data.val()"
      }
     }
+   },
+   "lots": {
+    "$c": {
+     ".validate": "newData.hasChildren(['code','name','unit','qty']) && newData.child('qty').isNumber() && newData.child('qty').val() >= 0"
+    }
    }
   },
   "users": {

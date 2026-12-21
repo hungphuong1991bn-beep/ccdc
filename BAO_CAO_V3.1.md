@@ -29,3 +29,19 @@ Trình duyệt thật, các cỡ màn hình, Firebase thật, hai thiết bị, 
 4. Chờ workflow `pages` xanh, rồi mở ứng dụng và bấm "Kiểm tra cập nhật". Mọi máy nên cập nhật cùng lúc.
 5. APK/EXE: không cần build lại cho bản này. Nếu muốn build, chạy workflow `release` hoặc tạo tag `v3.1.0`.
 6. Không chạy `firebase deploy` khi chưa so sánh `database.rules.json` với rules đang dùng, vì có thể ghi đè rules của ứng dụng khác.
+
+## Bổ sung đợt 2 (thay cho mục "Chưa làm" ở trên)
+- Bảng thành dạng thẻ trên điện thoại, phân trang 50 dòng, logo trên header, bố cục 2 cột cho Xử lý tem.
+- Lịch sử lọc theo thời gian, tìm kiếm có độ trễ; xuất Excel theo đúng bộ lọc.
+- Hỏi xác nhận khi xuất, trả, tách, điều chuyển. Import có dòng lỗi sẽ hỏi trước khi nhập phần hợp lệ.
+- Trạng thái kết nối có màu, thông báo đã lưu, trạng thái đang tải.
+- Phiếu Xuất/Trả giữ nguyên, không ghi người nhận/người trả (theo xác nhận của bạn).
+- `database.rules.json`: thêm kiểm tra dữ liệu lô. CHƯA thử với Firebase; thử trên Rules Playground trước, chỉ gộp phần `ccdc_shared` vào rules đang dùng.
+- `public/logo.png` là file mới.
+
+## Kiểm thử đợt 2
+Chế độ cục bộ (không Firebase, thư viện CDN bị chặn) trên Chromium: không tràn ngang trang và không lỗi JavaScript khi mở 7 tab ở 12 chiều rộng từ 320 đến 1920px.
+Chưa thử: từng nút thao tác, icon, camera, in tem, Excel, Firebase, APK/EXE, Actions.
+
+## Vẫn chưa làm
+Chia nhỏ cấu trúc Firebase theo module (cần migration và môi trường thử); chặn xóa lịch sử bằng rules.
