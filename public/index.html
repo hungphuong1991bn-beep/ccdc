@@ -50,6 +50,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12p
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:#101b3399}menu{display:flex;justify-content:flex-end;gap:8px;padding:0}
 @media(max-width:800px){#app.t1{grid-template-columns:minmax(0,1fr)}.tabs .danger{margin:0}dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:16px 16px 0 0}}
 @media screen and (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1322;--card:#141e33;--ink:#e8ecf5;--mute:#98a4bd;--line:#26334e}th{background:#19243b}tr:hover td{background:#1b2945}.bad,#app.t1 .bad{color:#ff8a95}}
+#upd{text-align:center;width:min(480px,94vw);padding:24px}#upd::backdrop{background:#101b33e6}#upd ul{text-align:left;max-height:30vh;overflow:auto}#upd .go{width:100%}#upd dl{grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:800px){#upd{margin:auto;width:94vw;border-radius:16px}}
 @page{size:50mm 30mm;margin:0}
 @media print{body{background:#fff}#side,#top,#bar,main{display:none}#print{display:block}
 .tem{width:50mm;height:30mm;overflow:hidden;break-after:page;display:flex;padding:1mm;color:#000;background:#fff;font:bold 2.3mm/2.6mm "Times New Roman",serif}
@@ -60,19 +61,20 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 .tem .r{width:22mm;border:.3mm solid #000;border-left:0;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;font:bold 1.7mm/2.4mm Arial,sans-serif}
 .tem img{width:19mm;height:19mm;margin-bottom:1.5mm;image-rendering:pixelated}}
 </style></head><body>
-<aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><small id="st" role="status"></small><small id="who"></small><button onclick="firebase.database().goOffline();firebase.database().goOnline()">Đồng bộ lại</button><button onclick="checkUpdate(true)">Kiểm tra cập nhật</button></div></aside>
+<aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><small id="st" role="status"></small><small id="who"></small><small id="ver"></small><button onclick="firebase.database().goOffline();firebase.database().goOnline()">Đồng bộ lại</button><button onclick="checkUpdate(true)">Kiểm tra cập nhật</button></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, người, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0;
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.3.0';
+let mustUpdate=false;
 let role='',me='',old=null;
 const status=t=>{const e=$('st');e.textContent=t;e.style.color=/Lỗi|Mất/.test(t)?'#ff7b72':/Đang|Chờ/.test(t)?'#f2b84b':'#5fd08a'};
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)};
 let wasOnline=false;
 let ref=null,online=false;
-const ready=()=>{if(busy){alert('Thao tác trước đang chờ máy chủ xác nhận');return false}if(ref&&role==='viewer'){alert('Tài khoản chỉ có quyền xem');return false}if(!online)alert('Đang mất kết nối, chưa thể ghi dữ liệu');return online};
+const ready=()=>{if(mustUpdate)return false;if(busy){alert('Thao tác trước đang chờ máy chủ xác nhận');return false}if(ref&&role==='viewer'){alert('Tài khoản chỉ có quyền xem');return false}if(!online)alert('Đang mất kết nối, chưa thể ghi dữ liệu');return online};
 const CLASH='Dữ liệu vừa bị thay đổi ở nơi khác. Thao tác này CHƯA được lưu, hãy tải lại rồi làm lại.';
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
 // Gộp thay đổi của máy này lên dữ liệu mới nhất; trả undefined nếu cùng một tem/số đếm đã bị người khác sửa
@@ -435,20 +437,30 @@ setInterval(()=>$('clock').textContent=new Date().toLocaleString('vi-VN'),1000);
 
 const ICONS=['layout-dashboard','qr-code','package','list','upload','history','clipboard-check','users'],i0=()=>tab;
 function backup(d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ccdc-backup-'+Date.now()+'.json';a.click()}
-const seen=(v)=>{try{if(v!==undefined)localStorage.setItem('ccdc_build',v);return Number(localStorage.getItem('ccdc_build'))}catch(e){return 0}};
-let asking=false;
-async function checkUpdate(manual){
-  if(asking)return;asking=true;
-  try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();
-    if(!(v.build>APP_BUILD)){if(manual)alert('Đang dùng bản mới nhất');return}
-    // Đã đồng ý cập nhật bản này mà trang vẫn cũ: không tự hỏi lại
-    if(!manual&&seen()===v.build){toast('Bản '+v.version+' chưa tải được. Bấm Kiểm tra cập nhật để thử lại.');return}
-    if(!confirm('AOMAGA CCDC – ĐÃ CÓ PHIÊN BẢN MỚI '+v.version+'\n'+v.releaseNotes+'\nCập nhật ngay? Dữ liệu đang nhập chưa lưu sẽ mất.'))return;
-    seen(v.build);
-    // Ghi đè bản lưu đệm của đúng địa chỉ app mở lúc khởi động
-    await Promise.all([location.pathname,'index.html','excel.js','firebase-config.js'].map(u=>fetch(u,{cache:'reload'})));
-    location.replace(location.pathname+'?v='+v.build);
-  }catch(e){if(manual)alert('Không kiểm tra được cập nhật')}finally{asking=false}
+$('ver').textContent='Phiên bản '+APP_VERSION+(APP_BUILD?' (build '+APP_BUILD+')':'');
+function showUpdate(v){
+  mustUpdate=true;if($('upd'))return;
+  const day=String(v.releaseDate||'').split('-').reverse().join('/'),notes=v.notes||[v.releaseNotes||'Cải tiến và sửa lỗi'];
+  const d=document.createElement('dialog');d.id='upd';
+  d.innerHTML=`<img src="logo.png" alt="AOMAGA" class="logo"><h3>Cần cập nhật để tiếp tục sử dụng</h3><dl><div><dt>Đang dùng</dt><dd>${APP_VERSION}</dd><small>build ${APP_BUILD}</small></div><div><dt>Bản mới</dt><dd>${esc(v.version)}</dd><small>build ${esc(v.build)}</small></div><div><dt>Ngày phát hành</dt><dd>${esc(day||'Không rõ')}</dd></div></dl><b>Nội dung cập nhật</b><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p role="status"></p><button class="go">Cập nhật ngay</button>`;
+  const btn=d.querySelector('button'),msg=d.querySelector('p');
+  msg.textContent=tried()===String(v.build)?'Lần cập nhật trước chưa tải được bản mới. Kiểm tra mạng, đợi vài phút rồi thử lại.':'Dữ liệu đã lưu không bị mất. Nội dung đang nhập dở sẽ phải nhập lại.';
+  btn.onclick=async()=>{
+    if(busy){msg.textContent='Đang lưu dữ liệu, hãy đợi vài giây rồi bấm lại.';return}
+    btn.disabled=true;btn.textContent='Đang tải bản mới…';
+    try{await Promise.all([location.pathname,'index.html','excel.js','firebase-config.js','version.json'].map(async u=>{if(!(await fetch(u,{cache:'reload'})).ok)throw 0}));
+      tried(v.build);location.replace(location.pathname+'?v='+v.build)}
+    catch(e){btn.disabled=false;btn.textContent='Thử lại';msg.textContent='Không tải được bản mới. Hãy kiểm tra mạng.'}
+  };
+  d.oncancel=e=>e.preventDefault();d.onclose=()=>d.showModal();
+  document.body.append(d);d.showModal();
 }
+function tried(v){try{if(v!==undefined)localStorage.setItem('ccdc_build',v);return localStorage.getItem('ccdc_build')}catch(e){return null}}
+async function checkUpdate(manual){
+  try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();
+    if(v.build>APP_BUILD)showUpdate(v);else if(manual)alert('Đang dùng bản mới nhất: '+APP_VERSION)}
+  catch(e){if(manual)alert('Không kiểm tra được cập nhật')}
+}
+addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 start();checkUpdate();setInterval(checkUpdate,9e5);
 </script></body></html>
