@@ -1,4 +1,4 @@
-# AOMAGA CCDC – Bản nâng cấp tem QR (app version 4.5.0, build 1)
+# AOMAGA CCDC – Bản nâng cấp tem QR (app version 4.5.0)
 
 Lưu ý đặt tên: source bạn gửi đã ở version 4.4.0 nên app được nâng lên 4.5.0 (không hạ số). Tên file zip giữ "V4.2" theo yêu cầu.
 
@@ -8,7 +8,7 @@ Lưu ý đặt tên: source bạn gửi đã ở version 4.4.0 nên app được
 | public/labels.js | THÊM | Print Studio, xem trước, mẫu tem, sửa, xóa |
 | public/index.html | SỬA | Trường Model/Mã NVL, tìm/lọc, danh sách, import, CSS in mới |
 | public/excel.js | SỬA | Cột Model, Mã NVL trong Excel |
-| public/version.json | SỬA | 4.5.0, build 1 (ép máy khác cập nhật) |
+| public/version.json | SỬA | 4.5.0 (build do CI tự gán) |
 | database.rules.json | SỬA | Validate nvl/model/deleted |
 | package.json | SỬA | version 4.5.0 |
 
@@ -16,7 +16,7 @@ Lưu ý đặt tên: source bạn gửi đã ở version 4.4.0 nên app được
 1. Giải nén AOMAGA_CCDC_V4.2_UPDATE.zip đè lên repo (giữ nguyên cấu trúc thư mục).
 2. `git add public database.rules.json package.json && git commit -m "V4.5: Mã NVL, preview, sửa/xóa, in tem" && git push`
 3. Firebase: dán `database.rules.json` mới vào Realtime Database > Rules (hoặc `firebase deploy --only database`). Nên thử trong Rules Playground trước.
-4. Hosting cập nhật theo cách hiện tại của bạn. Các máy đang mở sẽ nhận thông báo cập nhật (build 1 > 0).
+4. Hosting cập nhật theo cách hiện tại của bạn. Các máy đang mở sẽ nhận thông báo cập nhật (CI tự gán build = số lần chạy).
 5. Lần phát hành sau: đổi số `?v=` của excel.js và labels.js trong index.html trùng với version.json.
 6. Sau khi chạy thật: Ctrl+F5 một lần, in thử 1 tem, quét bằng máy quét thật.
 
@@ -37,3 +37,6 @@ Lưu ý đặt tên: source bạn gửi đã ở version 4.4.0 nên app được
 - Tem mới giữ dòng SL (mặc định bật) và có thể bật Vị trí; tắt trong Print Studio nếu muốn đúng 4 dòng.
 - Đổi ĐVT làm nội dung kèm trong QR (mã|SL|ĐVT) đổi khi in lại; mã tem không đổi.
 - Chưa thử Firebase thật và máy in nhiệt thật (xem báo cáo kiểm thử).
+
+## Cấu trúc repo (quan trọng cho CI)
+Workflow `pages.yml` chạy `test -f public/index.html` nên thư mục `public/`, `.github/`, `database.rules.json` phải nằm Ở GỐC repo. Zip tải từ GitHub có thêm thư mục bọc `ccdc-main/`: hãy giải nén rồi copy NỘI DUNG bên trong (không phải cả thư mục `ccdc-main`) vào gốc repo. Giữ `APP_BUILD=0` trong index.html, CI tự thay bằng số lần chạy.
