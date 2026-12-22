@@ -43,3 +43,6 @@ Workflow `pages.yml` chạy `test -f public/index.html` nên thư mục `public/
 
 ## Sửa lỗi camera (bản bổ sung)
 Viết lại hàm quét camera trong index.html: tự thoát trạng thái kẹt sau lỗi, thông báo rõ nguyên nhân (bị chặn quyền, không có camera, camera đang bận, trình duyệt trong Zalo/Facebook), nút "Tắt camera", và nút "Quét từ ảnh" (chụp tem bằng app camera của máy rồi đọc QR) dùng được cả khi trình duyệt chặn camera trực tiếp.
+
+## Bản 4.6.0: Nhập - Xuất - Tồn
+Thêm public/report.js (mới), sửa public/index.html, public/excel.js, public/version.json, package.json. Xem BAO_CAO_NHAP_XUAT_TON_TRUOC_SAU.md. Số `?v=` của report.js trong index.html là 4.6.0 (khớp version.json).

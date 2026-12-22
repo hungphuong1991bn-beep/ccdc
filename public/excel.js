@@ -27,7 +27,7 @@ function sheet(wb,o){
   o.head.forEach((h,i)=>put(ws.getCell(top,i+1),h,{fill:NAVY,border:true,font:{bold:true,color:{argb:'FFFFFFFF'}},align:{horizontal:'center'}}));ws.getRow(top).height=24;
   o.rows.forEach((row,j)=>{const tint=o.tint?.(row)||(j%2?'FFF4F6FA':null);
     row.forEach((v,i)=>{const num=typeof v==='number',date=v instanceof Date;
-      put(ws.getCell(top+1+j,i+1),v??'',{border:true,fill:tint,fmt:num?(Number.isInteger(v)?'#,##0':'#,##0.###'):date?'dd/mm/yyyy hh:mm':'@',align:{horizontal:num?'right':date?'center':'left'}})})});
+      put(ws.getCell(top+1+j,i+1),v??'',{border:true,fill:tint,fmt:num?(o.numFmt||(Number.isInteger(v)?'#,##0':'#,##0.###')):date?'dd/mm/yyyy hh:mm':'@',align:{horizontal:num?'right':date?'center':'left'}})})});
   ws.autoFilter={from:{row:top,column:1},to:{row:top+o.rows.length,column:n}};
   ws.views=[{state:'frozen',ySplit:top,showGridLines:false}];
   r=top+o.rows.length+2;

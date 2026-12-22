@@ -3,10 +3,13 @@
 // Dùng các biến toàn cục của index.html: db, ref, role, me, esc, $, val, ready, ask, save, log, refresh,
 // render, toast, allLots, lots, nvlOf, picked, openMode, round.
 
-const LBL_KEY='ccdc_label_v2';
+const LBL_KEY='ccdc_label_v3',LBL_OLD='ccdc_label_v2';
+const RG=3,PER_ROW=2; // in tem nhiệt: 2 tem giống nhau mỗi hàng, khe 3 mm
 const SIZES={'50x30':[50,30],'60x40':[60,40],'70x50':[70,50],'100x50':[100,50],'100x70':[100,70],'100x100':[100,100]};
 const LB0={tpl:'premium',mode:'thermal',paper:'portrait',size:'50x30',w:50,h:30,gap:2,pad:1.5,margin:8,qr:23,fs:2.6,fw:700,copies:1,border:1,qty:1,loc:0,sys:1};
-const LB=(()=>{try{return {...LB0,...JSON.parse(localStorage.getItem(LBL_KEY)||'{}')}}catch(e){return {...LB0}}})();
+// Lần đầu sau khi cập nhật: giữ tùy chọn cũ nhưng đưa về tem nhiệt 50 x 30 mm
+const LB=(()=>{try{const cur=localStorage.getItem(LBL_KEY);if(cur)return {...LB0,...JSON.parse(cur)};
+  const {mode,size,w,h,qr,fs,pad,...keep}=JSON.parse(localStorage.getItem(LBL_OLD)||'{}');return {...LB0,...keep}}catch(e){return {...LB0}}})();
 const lbSave=()=>{try{localStorage.setItem(LBL_KEY,JSON.stringify(LB))}catch(e){}};
 const lbNum=(v,d,min,max)=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?Math.min(max,Math.max(min,v)):d};
 const MM=96/25.4;
@@ -43,7 +46,7 @@ function labelHTML(x,o){
   const cfs=Math.min(o.fs*.85,o.qr/(x.code.length*.62)).toFixed(2);
   return `<div class="tm tm-${o.tpl==='classic'?'classic':'premium'}${o.border?' bd':''}" data-code="${esc(x.code)}">`+
    `<div class="tm-box"><div class="tm-l"><div class="tm-hd">TEM CCDC</div><div class="tm-nm">${esc(x.name)}</div>`+
-   `<div class="tm-ft">${kv('Model',model)}${kv('Mã NVL',nvl)}${o.qty?kv('SL',x.qty+' '+(x.unit||'')):''}${o.loc?kv('Vị trí',x.loc||''):''}`+
+   `<div class="tm-ft">${kv('Model',model)}${kv('Mã NVL',nvl)}${o.qty?kv('SL',fmtQty(x.qty)+' '+(x.unit||'')):''}${o.loc?kv('Vị trí',x.loc||''):''}`+
    `${o.sys?'<div class="tm-sys">AOMAGA CCDC ENTERPRISE</div>':''}</div></div>`+
    `<div class="tm-r">${qrSvg(qrPayload(x))}<div class="tm-cd" style="font-size:${cfs}mm">${esc(x.code)}</div></div></div></div>`;
 }
@@ -64,21 +67,23 @@ function fitLabels(root){
 }
 function lbGeom(o){
   const a4=o.mode==='a4',land=o.paper==='landscape',pw=a4?(land?297:210):o.w,ph=a4?(land?210:297):o.h;
-  if(!a4)return {a4,pw,ph,cols:1,rows:1,per:1,ok:true};
+  if(!a4)return {a4,pw:PER_ROW*o.w+(PER_ROW-1)*RG,ph,cols:PER_ROW,rows:1,per:PER_ROW,ok:true};
   const uw=pw-2*o.margin,uh=ph-2*o.margin-.8,cols=Math.floor((uw+o.gap)/(o.w+o.gap)),rows=Math.floor((uh+o.gap)/(o.h+o.gap));
   return {a4,pw,ph,uw,uh,cols:Math.max(1,cols),rows:Math.max(1,rows),per:Math.max(1,cols)*Math.max(1,rows),ok:cols>=1&&rows>=1};
 }
 const rootVars=(o,g)=>`--w:${o.w}mm;--h:${o.h}mm;--m:${o.pad}mm;--qr:${o.qr}mm;--fs:${o.fs}mm;--fw:${o.fw};--g:${o.gap}mm;--cols:${g.cols};--pw:${g.pw}mm;--ph:${g.ph}mm;--pm:${o.margin}mm`;
 // HTML dùng chung cho cả xem trước và in thật
 function printHTML(list,o){
-  const g=lbGeom(o),items=list.map(x=>`<div class="pg">${labelHTML(x,o)}</div>`);let body;
+  const g=lbGeom(o);let body;
+  // Tem nhiệt: mỗi phần tử của list là 1 hàng riêng, lặp lại cùng một tem trái - phải
+  const items=list.map(x=>g.a4?`<div class="pg">${labelHTML(x,o)}</div>`:`<div class="pg duo">${labelHTML(x,o).repeat(PER_ROW)}</div>`);
   if(!g.a4)body=items.join('');
   else{body='';for(let i=0;i<items.length;i+=g.per)body+=`<div class="pp"><div class="sheet">${items.slice(i,i+g.per).join('')}</div></div>`}
   return `<div class="lbroot" style="${rootVars(o,g)}">${body}</div>`;
 }
 function lbPageStyle(o){
   let s=document.getElementById('lbpage');if(!s){s=document.createElement('style');s.id='lbpage';document.head.append(s)}
-  s.textContent=o.mode==='a4'?`@page{size:A4 ${o.paper};margin:${o.margin}mm}`:`@page{size:${o.w}mm ${o.h}mm;margin:0}`;
+  s.textContent=o.mode==='a4'?`@page{size:A4 ${o.paper};margin:${o.margin}mm}`:`@page{size:${lbGeom(o).pw}mm ${o.h}mm;margin:0}`;
 }
 
 // ---------- Print Studio ----------
@@ -99,7 +104,7 @@ function openStudio(codes,draft){
   d.addEventListener('click',psClick);d.addEventListener('input',psInput);d.addEventListener('change',psChange);
   d.showModal();d.scrollTop=0;psSync();psRender();d.scrollTop=0;
 }
-const NUMF=[['w','Chiều rộng tem (mm)',20,210,1],['h','Chiều cao tem (mm)',15,297,1],['gap','Khoảng cách tem (mm)',0,20,.5],['pad','Lề trong tem (mm)',0,10,.5],['margin','Lề in / lề giấy (mm)',0,30,.5],['qr','Kích thước QR (mm)',8,150,.5],['fs','Kích thước chữ (mm)',1.2,8,.1],['copies','Số bản in mỗi tem',1,200,1]];
+const NUMF=[['w','Chiều rộng tem (mm)',20,210,1],['h','Chiều cao tem (mm)',15,297,1],['gap','Khoảng cách tem (mm)',0,20,.5],['pad','Lề trong tem (mm)',0,10,.5],['margin','Lề in / lề giấy (mm)',0,30,.5],['qr','Kích thước QR (mm)',8,150,.5],['fs','Kích thước chữ (mm)',1.2,8,.1],['copies','Số bản in mỗi mã',1,200,1]];
 function psShell(){
   const dr=PS.draft;
   return `<div class="ps-w"><aside class="ps-ctl">
@@ -109,13 +114,13 @@ function psShell(){
    <label class="tpl"><input type="radio" name="tpl" value="premium"><span><b>AOMAGA Premium</b><small>Chữ trái, QR lớn bên phải</small></span></label>
    <label class="tpl"><input type="radio" name="tpl" value="classic"><span><b>Kẻ ô cổ điển</b><small>Giống tem bảng hiện hành</small></span></label></div></section>
   <section><h4><i>2</i> Chọn khổ tem</h4>
-   <div class="g2"><label>Loại máy in<select data-k="mode"><option value="thermal">Máy in tem nhiệt (1 tem / trang)</option><option value="a4">Máy in thường (xếp lưới trên A4)</option></select></label>
+   <div class="g2"><label>Loại máy in<select data-k="mode"><option value="thermal">Máy in tem nhiệt (2 tem giống nhau / hàng)</option><option value="a4">Máy in thường (xếp lưới trên A4)</option></select></label>
    <label>Khổ tem<select data-k="size">${Object.keys(SIZES).map(k=>`<option value="${k}">${k.replace('x',' × ')} mm</option>`).join('')}<option value="custom">Tùy chỉnh</option></select></label>
    <label data-only="a4">Giấy A4<select data-k="paper"><option value="portrait">Dọc</option><option value="landscape">Ngang</option></select></label></div></section>
   <section><h4><i>3</i> Chọn tem &amp; số lượng</h4>
    <div class="ps-sel"><button data-p="all">Chọn tất cả</button><button data-p="none">Bỏ chọn tất cả</button></div>
    <div id="ps-list" class="ps-list"></div>
-   <label>Số bản in mỗi tem<input type="number" data-n="copies" min="1" max="200" step="1"></label>
+   <label>Số bản in mỗi mã<input type="number" data-n="copies" min="1" max="200" step="1"></label>
    <small id="ps-copy" class="mute"></small></section>
   <section><h4><i>4</i> Tùy chỉnh</h4><div class="g2">
    ${NUMF.filter(f=>f[0]!=='copies').map(f=>`<label data-only="${f[0]==='gap'||f[0]==='margin'?'a4':''}">${f[1]}<input type="number" data-n="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}"></label>`).join('')}
@@ -186,7 +191,7 @@ function psExpanded(){
 }
 function psZoom(){
   if(PS.zoom)return PS.zoom;
-  const st=$('ps-stage'),g=lbGeom(LB),w=(PS.view==='all'&&g.a4?g.pw:LB.w)*MM,avail=Math.max(120,(st?.clientWidth||600)-44);
+  const st=$('ps-stage'),g=lbGeom(LB),w=(!g.a4?g.pw:PS.view==='all'?g.pw:2*LB.w+RG)*MM,avail=Math.max(120,(st?.clientWidth||600)-44);
   return +Math.min(6,Math.max(.5,avail/w)).toFixed(3);
 }
 function psRender(zoomOnly){
@@ -203,7 +208,7 @@ function psRender(zoomOnly){
     if(PS.view==='one')html=cur?printHTML([cur],{...LB,mode:'thermal'}):'';
     else{const cap=60;html=printHTML(list.slice(0,cap),LB)+(list.length>cap?`<p class="mute">… còn ${list.length-cap} tem nữa (đủ khi in)</p>`:'')}
     view.innerHTML=html||'<p class="empty">Chưa chọn tem nào</p>';
-    const bad=fitLabels(view);
+    const bad=[...new Set(fitLabels(view))];
     // cảnh báo
     const w=[],left=LB.w-1.3-2*LB.pad-LB.qr-1.2;
     if(bad.length)w.push(`Nội dung quá dài cho khổ tem (${bad.slice(0,3).join(', ')}${bad.length>3?'…':''}): hãy tăng khổ tem hoặc giảm cỡ QR/chữ.`);
@@ -212,13 +217,13 @@ function psRender(zoomOnly){
     if(g.a4&&(LB.w>g.uw||LB.h>g.uh))w.push('Tem lớn hơn vùng in của trang A4.');
     const noN=PS.codes.filter(c=>PS.sel.has(c)&&psLot(c)&&!nvlOf(psLot(c))).length;
     if(noN)w.push(`${noN} tem được chọn chưa có Mã NVL (tem sẽ in dấu “—”). Bấm “Sửa” để bổ sung.`);
-    if(LB.copies>1)w.push(`Mỗi tem sẽ in ${LB.copies} bản giống hệt nhau (cùng một mã QR).`);
+    if(LB.copies>1)w.push(g.a4?`Mỗi tem sẽ in ${LB.copies} bản giống hệt nhau (cùng một mã QR).`:`Mỗi mã sẽ in ${LB.copies} hàng = ${LB.copies*PER_ROW} tem giống hệt nhau (cùng một mã QR).`);
     $('ps-warn').innerHTML=w.map(t=>`<div>⚠ ${esc(t)}</div>`).join('');
     $('ps-warn').style.display=w.length?'':'none';
-    const n=list.length,pages=g.a4?Math.ceil(n/g.per):n;
-    $('ps-sum').textContent=n?`${PS.codes.filter(c=>PS.sel.has(c)).length} tem × ${Math.max(1,Math.round(LB.copies))} bản = ${n} nhãn, ${pages} trang${g.a4?` (${g.cols}×${g.rows} tem/trang)`:''}`:'Chưa chọn tem nào';
-    const pb=$('ps-print');if(pb){pb.disabled=!n||!!bad.length&&false;pb.textContent=`In ${n} tem`}
-    $('ps-pos').textContent=PS.view==='one'?`Tem ${PS.cur+1}/${PS.codes.length}`:`${n} nhãn`;
+    const n=list.length,pages=g.a4?Math.ceil(n/g.per):n,total=g.a4?n:n*PER_ROW;
+    $('ps-sum').textContent=n?`${PS.codes.filter(c=>PS.sel.has(c)).length} tem × ${Math.max(1,Math.round(LB.copies))} bản = ${total} nhãn, ${pages} trang${g.a4?` (${g.cols}×${g.rows} tem/trang)`:''}`:'Chưa chọn tem nào';
+    const pb=$('ps-print');if(pb){pb.disabled=!n||!!bad.length&&false;pb.textContent=`In ${total} tem`}
+    $('ps-pos').textContent=PS.view==='one'?`Tem ${PS.cur+1}/${PS.codes.length}`:`${total} nhãn`;
     $('ps-nav').style.visibility=PS.view==='one'&&PS.codes.length>1?'visible':'hidden';
     d.querySelectorAll('[data-p=v1]').forEach(b=>b.classList.toggle('on',PS.view==='one'));d.querySelectorAll('[data-p=vall]').forEach(b=>b.classList.toggle('on',PS.view==='all'));
     $('ps-copy').textContent=`Mã QR giữ nguyên khi in lại, không tạo mã mới.`;
@@ -242,7 +247,7 @@ function psRefresh(){
 async function psPrint(){
   const list=psExpanded();if(!list.length)return;
   const box=$('print');box.innerHTML=printHTML(list,LB);lbPageStyle(LB);
-  box.classList.add('measure');const bad=fitLabels(box);box.classList.remove('measure');
+  box.classList.add('measure');const bad=[...new Set(fitLabels(box))];box.classList.remove('measure');
   if(bad.length&&!confirm(`${bad.length} tem có nội dung quá dài, đã co chữ tối đa nhưng vẫn có thể bị cắt. Vẫn in?`))return;
   setTimeout(()=>window.print(),150);
 }
@@ -322,12 +327,12 @@ function openDelete(code){
   if(x.deleted)return alert('Tem này đã được đánh dấu xóa');
   if(!canDelete())return alert('Chỉ tài khoản admin được xóa tem');
   const i=delInfo(code),block=[];
-  if(i.used)block.push(`CCDC đang được bàn giao/sử dụng (còn ${i.used} ${x.unit} chưa trả). Hãy nhận trả trước.`);
+  if(i.used)block.push(`CCDC đang được bàn giao/sử dụng (còn ${fmtQty(i.used)} ${x.unit} chưa trả). Hãy nhận trả trước.`);
   if(i.kk)block.push('Tem đang có số đếm trong đợt kiểm kê. Hãy chốt hoặc hoàn tất kiểm kê trước.');
   const soft=i.tx.length>0||i.kids.length>0,line=(ok,t)=>`<li class="${ok?'okl':'wl'}">${ok?'✓':'⚠'} ${t}</li>`;
   const d=dlg(`<h3>Xóa CCDC / tem</h3>
-   <div class="delbox"><div class="delq">${esc(code)}</div><div class="deln">${esc(x.name)}</div><small>Model: ${esc(x.model||'—')} · Mã NVL: ${esc(nvlOf(x)||'—')} · Tồn: ${esc(x.qty)} ${esc(x.unit)}</small></div>
-   <ul class="chk">${line(!i.used,i.used?`Đang sử dụng: CÒN ${i.used} ${esc(x.unit)} chưa trả`:'Không có hàng đang bàn giao')}
+   <div class="delbox"><div class="delq">${esc(code)}</div><div class="deln">${esc(x.name)}</div><small>Model: ${esc(x.model||'—')} · Mã NVL: ${esc(nvlOf(x)||'—')} · Tồn: ${esc(fmtQty(x.qty))} ${esc(x.unit)}</small></div>
+   <ul class="chk">${line(!i.used,i.used?`Đang sử dụng: CÒN ${fmtQty(i.used)} ${esc(x.unit)} chưa trả`:'Không có hàng đang bàn giao')}
    ${line(!i.tx.length,i.tx.length?`Có ${i.tx.length} giao dịch liên quan (${Object.entries(i.kinds).map(([k,v])=>esc(k)+' '+v).join(', ')})`:'Chưa phát sinh giao dịch xuất/tách/điều chuyển')}
    ${line(!i.ret&&!i.mov,`Lịch sử trả: ${i.ret}, điều chuyển: ${i.mov}`)}
    ${line(!i.kids.length,i.kids.length?`Có ${i.kids.length} tem con sinh ra từ tem này`:'Không có tem con')}
