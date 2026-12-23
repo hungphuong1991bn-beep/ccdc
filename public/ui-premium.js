@@ -74,3 +74,45 @@ function draw(){
 new MutationObserver(draw).observe(app,{childList:true});
 draw();
 })();
+
+// ---------- Tồn kho: KPI. Danh mục: tìm kiếm, lọc trạng thái, xem tồn ----------
+(()=>{
+const app=document.getElementById('app');
+const fmt=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:3});
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+function stockKpi(){
+  const at=app.querySelector('.filt');
+  if(!at||document.getElementById('gkpi'))return;
+  const s=lots().filter(x=>x.qty>0);
+  const d=document.createElement('div');d.id='gkpi';d.className='grid kpis';
+  d.innerHTML=[['Tổng số lượng tồn',s.reduce((a,x)=>a+x.qty,0)],['Lô đang tồn',s.length],['Loại CCDC',new Set(s.map(x=>x.name)).size],['Lô chưa kiểm kê',s.filter(x=>!db.kk[x.code]).length]].map(([n,v])=>`<div class="box kpi">${n}<b>${fmt(v)}</b></div>`).join('');
+  at.before(d);
+}
+function catalog(){
+  const wrap=app.querySelector('.wrap');
+  if(!wrap||document.getElementById('gcat'))return;
+  const bar=document.createElement('div');bar.id='gcat';bar.className='row';
+  bar.innerHTML='<input type="search" aria-label="Tìm danh mục" placeholder="Tìm tên, Mã NVL, đơn vị"><select aria-label="Trạng thái tồn"><option value="">Tất cả trạng thái</option><option value="in">Còn tồn</option><option value="out">Hết tồn</option></select><span role="status"></span>';
+  wrap.before(bar);
+  const rows=[...wrap.querySelectorAll('tr')].slice(1).filter(r=>r.querySelector('[data-l="Tổng tồn"]'));
+  const [q,st]=bar.querySelectorAll('input,select'),count=bar.querySelector('span');
+  rows.forEach(r=>{
+    const cell=r.querySelector('[data-l="Tổng tồn"]'),empty=cell.textContent.trim()==='0',name=r.cells[0].textContent;
+    r.dataset.find=fold(r.textContent);r.dataset.st=empty?'out':'in';
+    const b=document.createElement('button');b.textContent='Xem tồn';b.className='gview';
+    b.onclick=()=>{SQ=name;tab=2;sel='';render()};
+    r.cells[0].append(' ',b);
+    cell.insertAdjacentHTML('beforeend',` <span class="badge ${empty?'off':'in'}">${empty?'Hết tồn':'Còn tồn'}</span>`);
+  });
+  const run=()=>{
+    const k=fold(q.value.trim()),on=k||st.value;let n=0;
+    rows.forEach(r=>{const ok=r.dataset.find.includes(k)&&(!st.value||r.dataset.st===st.value);r.classList.toggle('gx',!ok);if(ok)n++;r.hidden=false});
+    const p=wrap.nextElementSibling;if(p?.className==='pager')p.remove();
+    if(!on)paginate();
+    count.textContent=n+' / '+rows.length+' loại';
+  };
+  q.oninput=st.onchange=run;count.textContent=rows.length+' / '+rows.length+' loại';
+}
+const draw=()=>{if(tab===2)stockKpi();if(tab===3)catalog()};
+new MutationObserver(draw).observe(app,{childList:true});draw();
+})();

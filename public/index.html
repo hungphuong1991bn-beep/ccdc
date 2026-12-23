@@ -133,7 +133,7 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 .calc menu{margin:10px 0 0}.calc menu button{min-height:48px;flex:1}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='screen'">
-<link rel="stylesheet" href="ui.css?v=4.14.0"><link rel="stylesheet" href="ui-premium.css?v=4.14.0-p2">
+<link rel="stylesheet" href="ui.css?v=4.14.0"><link rel="stylesheet" href="ui-premium.css?v=4.14.0-p3">
 </head><body>
 <aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div><small id="ver"></small></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
@@ -661,4 +661,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 start();checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.14.0"></script><script src="ui-premium.js?v=4.14.0-p2"></script></body></html>
+</script><script src="ui.js?v=4.14.0"></script><script src="ui-premium.js?v=4.14.0-p3"></script></body></html>

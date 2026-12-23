@@ -14,3 +14,8 @@ Chép 3 file vào public/ rồi push lên GitHub.
 - Biểu đồ nhập – xuất – tồn (7/30/90 ngày) và phân bổ trạng thái. Bộ lọc thời gian chỉ áp dụng cho biểu đồ đường.
 - Đường tồn kho tính ngược từ lịch sử giao dịch: cần đối chiếu với tab Nhập xuất tồn.
 - Chưa chạy thử trên trình duyệt.
+
+## Đợt 3: Tồn kho, Danh mục
+- Tồn kho: 4 chỉ số tổng hợp.
+- Danh mục: tìm không dấu, lọc còn/hết tồn, nhãn trạng thái, nút Xem tồn.
+- Chưa chạy thử trên trình duyệt.
