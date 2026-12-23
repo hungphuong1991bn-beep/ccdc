@@ -6,6 +6,11 @@ Sửa: public/index.html (thêm 2 dòng nạp file). Mới: public/ui-premium.cs
 ## Đã kiểm thử
 Chỉ kiểm tra cú pháp JS. CHƯA chạy trên trình duyệt, Firebase, QR, in tem, Excel, Electron.
 ## Chưa làm
-Thiết kế lại riêng từng tab, biểu đồ đường và tròn, bộ lọc thời gian ở Tổng quan.
+Thiết kế lại riêng từng tab.
 ## Triển khai
 Chép 3 file vào public/ rồi push lên GitHub.
+
+## Đợt 2: Tổng quan
+- Biểu đồ nhập – xuất – tồn (7/30/90 ngày) và phân bổ trạng thái. Bộ lọc thời gian chỉ áp dụng cho biểu đồ đường.
+- Đường tồn kho tính ngược từ lịch sử giao dịch: cần đối chiếu với tab Nhập xuất tồn.
+- Chưa chạy thử trên trình duyệt.

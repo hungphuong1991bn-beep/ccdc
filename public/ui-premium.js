@@ -28,3 +28,49 @@ fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{
   $('app').before(d);
 }).catch(()=>{});
 })();
+
+// ---------- Tổng quan: biểu đồ nhập – xuất – tồn và phân bổ trạng thái (dữ liệu thật) ----------
+(()=>{
+let days=30;
+const app=document.getElementById('app');
+const fmt=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:3});
+const day=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const keyOf=t=>{const m=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]*10000+m[2]*100+ +m[1]:0};
+function series(){
+  const L=lots(),now=L.reduce((a,x)=>a+(x.qty>0?x.qty:0),0);
+  const dates=Array.from({length:days},(_,i)=>{const d=new Date();d.setDate(d.getDate()-days+1+i);return d});
+  const by={};db.log.forEach(l=>{const k=keyOf(l.t),o=by[k]||(by[k]={in:0,out:0,net:0});
+    if(l.type==='Nhập'||l.type==='Tồn đầu kỳ')o.in+=+l.qty||0;
+    if(l.type==='Xuất')o.out+=+l.qty||0;
+    o.net+=(+l.after||0)-(+l.before||0)});
+  // Tồn từng ngày: tính ngược từ tồn hiện tại theo thay đổi trước/sau của giao dịch
+  let s=now;const stock=[];
+  for(let i=days-1;i>=0;i--){stock[i]=s;s-=by[day(dates[i])]?.net||0}
+  return {dates,in:dates.map(d=>by[day(d)]?.in||0),out:dates.map(d=>by[day(d)]?.out||0),stock:stock.some(v=>v<-1e-6)?null:stock};
+}
+function lineChart(d){
+  const sets=[['Nhập','#2563EB',d.in],['Xuất','#10B981',d.out],['Tồn kho','#8B5CF6',d.stock]].filter(x=>x[2]);
+  const max=Math.max(1,...sets.flatMap(x=>x[2])),X=i=>50+i*740/(days-1),Y=v=>210-v/max*190;
+  let g=[0,.5,1].map(f=>`<line x1="50" x2="790" y1="${Y(max*f)}" y2="${Y(max*f)}" stroke="#8594ad40"/><text x="44" y="${Y(max*f)+4}" text-anchor="end">${fmt(Math.round(max*f))}</text>`).join('');
+  [0,Math.floor(days/2),days-1].forEach(i=>g+=`<text x="${X(i)}" y="232" text-anchor="middle">${d.dates[i].getDate()}/${d.dates[i].getMonth()+1}</text>`);
+  g+=sets.map(([n,c,v])=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}"><title>${n}</title></polyline>`).join('');
+  return `<svg viewBox="0 0 810 240" role="img" aria-label="Biểu đồ nhập, xuất, tồn">${g}</svg><p class="leg">${sets.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}${d.stock?'':'<span>Không đủ lịch sử để tính đường tồn kho</span>'}</p>`;
+}
+function donut(){
+  const L=lots(),sum=f=>L.reduce((a,x)=>a+(f(x)||0),0),log=t=>db.log.reduce((a,l)=>a+(l.type===t?l.qty:0),0);
+  const P=[['Trong kho','#10B981',sum(x=>x.qty>0?x.qty:0)],['Đang sử dụng','#2563EB',sum(x=>x.out?.left)],['Hỏng','#F59E0B',log('Hỏng')],['Mất','#EF4444',log('Mất')],['Thanh lý','#94A3B8',log('Thanh lý')]];
+  const total=P.reduce((a,p)=>a+p[2],0);if(!total)return '<p class="empty">Chưa có dữ liệu</p>';
+  let at=0;const arcs=P.map(([,c,v])=>{const p=v/total*100,h=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-at}"/>`;at+=p;return h}).join('');
+  return `<div class="dn"><svg viewBox="0 0 42 42">${arcs}<text x="21" y="22.5" text-anchor="middle" style="font-size:4.5px;font-weight:700">${fmt(total)}</text></svg><ul>${P.map(([n,c,v])=>`<li><i style="background:${c}"></i>${n}<b>${fmt(v)} (${fmt(Math.round(v/total*1000)/10)}%)</b></li>`).join('')}</ul></div>`;
+}
+function draw(){
+  const at=app.querySelector('.kpis');
+  if(tab!==0||!at||document.getElementById('gdash'))return;
+  const d=document.createElement('div');d.id='gdash';
+  d.innerHTML=`<section class="box"><header><h3>Biến động nhập – xuất – tồn</h3><select aria-label="Khoảng thời gian">${[7,30,90].map(n=>`<option value="${n}" ${n===days?'selected':''}>${n} ngày</option>`).join('')}</select></header>${lineChart(series())}</section><section class="box"><h3>Phân bổ theo trạng thái</h3>${donut()}</section>`;
+  d.querySelector('select').onchange=e=>{days=+e.target.value;d.remove();draw()};
+  at.after(d);
+}
+new MutationObserver(draw).observe(app,{childList:true});
+draw();
+})();

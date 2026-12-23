@@ -21,3 +21,11 @@ td{overflow-wrap:anywhere}.rowacts button{min-height:34px}
 @media screen and (min-width:2200px){html{font-size:20px}body{font-size:18px}td,th{font-size:17px}.kpi b{font-size:48px}}
 @media print{#gh,#gban{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media screen{
+#gdash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+#gdash header{display:flex;justify-content:space-between;align-items:center;gap:8px}#gdash svg{width:100%;height:auto}#gdash text{fill:currentColor;font-size:12px}
+#gdash i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.leg{display:flex;gap:16px;flex-wrap:wrap}
+.dn{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.dn svg{max-width:180px;margin:auto}.dn ul{list-style:none;padding:0;flex:1;min-width:190px}.dn li{display:flex;align-items:center;padding:4px 0}.dn b{margin-left:auto;padding-left:8px}
+}
+@media screen and (max-width:1100px){#gdash{grid-template-columns:minmax(0,1fr)}}
+@media print{#gdash{display:none}}
