@@ -48,13 +48,32 @@ function series(){
   for(let i=days-1;i>=0;i--){stock[i]=s;s-=by[day(dates[i])]?.net||0}
   return {dates,in:dates.map(d=>by[day(d)]?.in||0),out:dates.map(d=>by[day(d)]?.out||0),stock:stock.some(v=>v<-1e-6)?null:stock};
 }
+function paint(box,d){
+  const W=Math.max(280,box.clientWidth),H=300,l=52,r=12,n=d.dates.length,step=(W-l-r)/n,X=i=>l+step*(i+.5);
+  const lab=i=>d.dates[i].getDate()+'/'+(d.dates[i].getMonth()+1);
+  const nice=v=>{const p=10**Math.floor(Math.log10(v));return [1,2,5,10].find(k=>k*p>=v)*p};
+  const short=v=>v.toLocaleString('vi-VN',{notation:'compact',maximumFractionDigits:1});
+  const grid=(max,top,h)=>[0,.5,1].map(f=>`<line x1="${l}" x2="${W-r}" y1="${top+h-f*h}" y2="${top+h-f*h}" class="bd-grid"/><text x="${l-8}" y="${top+h-f*h+4}" text-anchor="end">${short(max*f)}</text>`).join('');
+  let g='';
+  if(d.stock){
+    const max=nice(Math.max(1,...d.stock)),Y=v=>24+96-v/max*96,pts=d.stock.map((v,i)=>X(i)+','+Y(v)).join(' ');
+    g+=`<text x="0" y="12" class="bd-t">Tồn kho cuối ngày</text>${grid(max,24,96)}<polygon points="${X(0)},120 ${pts} ${X(n-1)},120" fill="#2563EB" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#2563EB" stroke-width="2.5"/>`;
+  }else g+='<text x="0" y="60">Không đủ lịch sử để tính đường tồn kho</text>';
+  const max=nice(Math.max(1,...d.in,...d.out)),bw=Math.max(1.5,Math.min(14,step*.36)),base=266;
+  g+=`<text x="0" y="148" class="bd-t">Nhập và xuất trong ngày</text>${grid(max,166,100)}`;
+  d.dates.forEach((_,i)=>[[d.in[i],'#10B981',-bw],[d.out[i],'#F59E0B',0]].forEach(([v,c,o])=>{if(v)g+=`<rect x="${X(i)+o}" y="${base-v/max*100}" width="${bw}" height="${v/max*100}" rx="2" fill="${c}"/>`}));
+  const every=Math.ceil(n/Math.max(2,Math.floor((W-l-r)/48)));
+  for(let i=n-1;i>=0;i-=every)g+=`<text x="${X(i)}" y="290" text-anchor="middle">${lab(i)}</text>`;
+  g+=`<line class="bd-cur" y1="24" y2="266" visibility="hidden"/>`;
+  box.innerHTML=`<svg class="bd-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ nhập, xuất, tồn">${g}</svg>`;
+  const svg=box.firstChild,cur=svg.querySelector('.bd-cur'),tip=box.parentElement.querySelector('.bd-tip');
+  const show=i=>{tip.textContent=`Ngày ${lab(i)}: Nhập ${fmt(d.in[i])}, Xuất ${fmt(d.out[i])}`+(d.stock?`, Tồn ${fmt(d.stock[i])}`:'')};
+  svg.onpointermove=svg.onpointerdown=e=>{const i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-svg.getBoundingClientRect().left-l)/step)));show(i);cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible')};
+  show(n-1);
+}
 function lineChart(d){
-  const sets=[['Nhập','#2563EB',d.in],['Xuất','#10B981',d.out],['Tồn kho','#8B5CF6',d.stock]].filter(x=>x[2]);
-  const max=Math.max(1,...sets.flatMap(x=>x[2])),X=i=>50+i*740/(days-1),Y=v=>210-v/max*190;
-  let g=[0,.5,1].map(f=>`<line x1="50" x2="790" y1="${Y(max*f)}" y2="${Y(max*f)}" stroke="#8594ad40"/><text x="44" y="${Y(max*f)+4}" text-anchor="end">${fmt(Math.round(max*f))}</text>`).join('');
-  [0,Math.floor(days/2),days-1].forEach(i=>g+=`<text x="${X(i)}" y="232" text-anchor="middle">${d.dates[i].getDate()}/${d.dates[i].getMonth()+1}</text>`);
-  g+=sets.map(([n,c,v])=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}"><title>${n}</title></polyline>`).join('');
-  return `<svg viewBox="0 0 810 240" role="img" aria-label="Biểu đồ nhập, xuất, tồn">${g}</svg><p class="leg">${sets.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}${d.stock?'':'<span>Không đủ lịch sử để tính đường tồn kho</span>'}</p>`;
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  return `<div class="bd-sum">${[['Tổng nhập',sum(d.in),'#10B981'],['Tổng xuất',sum(d.out),'#F59E0B'],['Tồn hiện tại',d.stock?d.stock[d.stock.length-1]:null,'#2563EB']].map(([k,v,c])=>`<span style="border-color:${c}">${k}<b>${v===null?'—':fmt(v)}</b></span>`).join('')}</div><p class="bd-tip" aria-live="polite"></p><div class="bd-plot"></div>`;
 }
 function donut(){
   const L=lots(),sum=f=>L.reduce((a,x)=>a+(f(x)||0),0),log=t=>db.log.reduce((a,l)=>a+(l.type===t?l.qty:0),0);
@@ -66,10 +85,13 @@ function donut(){
 function draw(){
   const at=app.querySelector('.d-kpis');
   if(tab!==0||!at||document.getElementById('gdash'))return;
+  const data=series();
   const d=document.createElement('div');d.id='gdash';
-  d.innerHTML=`<section class="box"><header><h3>Biến động nhập – xuất – tồn</h3><select aria-label="Khoảng thời gian">${[7,30,90].map(n=>`<option value="${n}" ${n===days?'selected':''}>${n} ngày</option>`).join('')}</select></header>${lineChart(series())}</section><section class="box"><h3>Phân bổ theo trạng thái</h3>${donut()}</section>`;
+  d.innerHTML=`<section class="box"><header><h3>Biến động nhập – xuất – tồn</h3><select aria-label="Khoảng thời gian">${[7,30,90].map(n=>`<option value="${n}" ${n===days?'selected':''}>${n} ngày</option>`).join('')}</select></header>${lineChart(data)}</section><section class="box"><h3>Phân bổ theo trạng thái</h3>${donut()}</section>`;
   d.querySelector('select').onchange=e=>{days=+e.target.value;d.remove();draw()};
   at.after(d);
+  const plot=d.querySelector('.bd-plot');let w=0;
+  new ResizeObserver(()=>{if(plot.clientWidth&&plot.clientWidth!==w){w=plot.clientWidth;paint(plot,data)}}).observe(plot);
 }
 new MutationObserver(draw).observe(app,{childList:true});
 draw();

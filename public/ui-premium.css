@@ -51,3 +51,9 @@ table.nxt th{position:sticky;top:0}table.nxt td:nth-child(5){color:var(--ok)}tab
 }
 @media screen and (max-width:1100px){.d-grid{grid-template-columns:minmax(0,1fr)}.d-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media screen and (max-width:600px){.d-scroll tr{display:table-row;box-shadow:none}.d-scroll td{display:table-cell}.d-scroll td::before{content:none}}
+@media screen{
+#gdash{grid-template-columns:minmax(0,1fr)!important}#gdash .box{height:auto;max-height:none;overflow:visible}
+.bd-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bd-sum span{border-left:4px solid;padding:2px 10px;font-size:13px}.bd-sum b{display:block;font-size:22px;overflow-wrap:anywhere}
+.bd-tip{font-weight:600;min-height:1.4em;margin:10px 0}.bd-plot{width:100%;min-width:0}
+#gdash svg.bd-svg{display:block;width:100%;height:300px;max-width:none;touch-action:pan-y}.bd-svg text{font-size:12px}.bd-svg .bd-t{font-weight:700}.bd-grid{stroke:#8594ad40}.bd-cur{stroke:#8594ad;stroke-dasharray:4}
+}

@@ -35,3 +35,7 @@ Chép 3 file vào public/ rồi push lên GitHub.
 - Bố cục mới: 4 chỉ số chính, dải chỉ số phụ, 2 biểu đồ, tồn theo tên/bộ phận, giao dịch gần nhất, đang bàn giao.
 - Biểu đồ cột nhập/xuất theo tháng và số giao dịch theo loại cũ được thay bằng biểu đồ đường.
 - Chưa chạy thử trên trình duyệt.
+
+## Đợt 7: Vẽ lại biểu đồ nhập – xuất – tồn
+- Tồn (đường) và Nhập/Xuất (cột) tách hai trục; tổng kỳ; chạm/di chuột xem số từng ngày.
+- Chỉ xem thử bằng dữ liệu mẫu, chưa chạy với Firebase.
