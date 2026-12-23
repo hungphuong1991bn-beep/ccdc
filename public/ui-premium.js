@@ -64,7 +64,7 @@ function donut(){
   return `<div class="dn"><svg viewBox="0 0 42 42">${arcs}<text x="21" y="22.5" text-anchor="middle" style="font-size:4.5px;font-weight:700">${fmt(total)}</text></svg><ul>${P.map(([n,c,v])=>`<li><i style="background:${c}"></i>${n}<b>${fmt(v)} (${fmt(Math.round(v/total*1000)/10)}%)</b></li>`).join('')}</ul></div>`;
 }
 function draw(){
-  const at=app.querySelector('.kpis');
+  const at=app.querySelector('.d-kpis');
   if(tab!==0||!at||document.getElementById('gdash'))return;
   const d=document.createElement('div');d.id='gdash';
   d.innerHTML=`<section class="box"><header><h3>Biến động nhập – xuất – tồn</h3><select aria-label="Khoảng thời gian">${[7,30,90].map(n=>`<option value="${n}" ${n===days?'selected':''}>${n} ngày</option>`).join('')}</select></header>${lineChart(series())}</section><section class="box"><h3>Phân bổ theo trạng thái</h3>${donut()}</section>`;
@@ -181,4 +181,24 @@ function nxt(){
 }
 const draw=()=>{if(app.dataset.tab!==String(tab))app.dataset.tab=tab;if(tab===6)kiemKe();if(tab===7)nxt()};
 new MutationObserver(draw).observe(app,{childList:true});draw();
+})();
+
+// ---------- Dashboard mới ----------
+(()=>{
+const num=v=>fmtQty(+v.toFixed(3));
+const top=(list,key)=>{const m={};list.forEach(x=>{const k=key(x);m[k]=(m[k]||0)+x.qty});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6)};
+const bars=(title,data)=>`<section class="box"><h3>${title}</h3>${data.map(([n,v])=>`<div class="d-bar"><span>${esc(n)}</span><b>${num(v)}</b><i style="width:${v/data[0][1]*100}%"></i></div>`).join('')||'<p class="empty">Chưa có dữ liệu</p>'}</section>`;
+const tbl=(title,head,rows,go)=>`<section class="box"><header><h3>${title}</h3><button onclick="tab=${go};sel='';render()">Xem tất cả</button></header><div class="d-scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">Chưa có dữ liệu</td></tr>`}</table></div></section>`;
+views[0]=()=>{
+  const L=lots(),stock=L.filter(x=>x.qty>0),out=L.filter(x=>x.out);
+  const total=t=>db.log.reduce((a,l)=>a+(l.type===t?l.qty:0),0);
+  const kpi=[['Tồn kho',stock.reduce((a,x)=>a+x.qty,0),'#10B981',2],['Đang sử dụng',out.reduce((a,x)=>a+x.out.left,0),'#2563EB',5],['Loại CCDC',new Set(L.map(x=>x.name)).size,'#8B5CF6',3],['Lô chưa kiểm kê',stock.filter(x=>!db.kk[x.code]).length,'#F59E0B',6]];
+  const sub=[['Tổng tem',allLots().length],['Tem đang bàn giao',out.length],['Hỏng',total('Hỏng')],['Mất',total('Mất')],['Thanh lý',total('Thanh lý')]];
+  return `<div class="d-head"><div><h3>Tổng quan công cụ dụng cụ</h3><small>${new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><nav>${[[1,'Xử lý tem'],[6,'Kiểm kê'],[7,'Nhập xuất tồn']].map(([i,t])=>`<button onclick="tab=${i};sel='';render()">${t}</button>`).join('')}</nav></div>
+<div class="d-kpis">${kpi.map(([n,v,c,i])=>`<button class="box" style="--c:${c}" onclick="tab=${i};sel='';render()">${n}<b>${num(v)}</b></button>`).join('')}</div>
+<div class="d-sub box">${sub.map(([n,v])=>`<span>${n}<b>${num(v)}</b></span>`).join('')}</div>
+<div class="d-grid">${bars('Tồn nhiều nhất theo tên',top(stock,x=>x.name))}${bars('Tồn theo bộ phận',top(stock,x=>x.dept||'Chưa gán'))}</div>
+<div class="d-grid">${tbl('Giao dịch gần nhất',['Thời gian','Loại','Tên CCDC','SL'],db.log.slice(-8).reverse().map(l=>[l.t,l.type,nameOf(l.code),num(+l.qty||0)]),5)}${tbl('Đang bàn giao',['Mã','Tên CCDC','Người nhận / nơi đến','SL'],out.slice(-8).reverse().map(x=>[x.code,x.name,x.out.to||x.out.loc||'',num(x.out.left)]),2)}</div>`;
+};
+if(document.querySelector('#app .hero'))render();
 })();

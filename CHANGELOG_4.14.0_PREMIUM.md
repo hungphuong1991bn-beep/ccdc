@@ -30,3 +30,8 @@ Chép 3 file vào public/ rồi push lên GitHub.
 - Kiểm kê: thẻ Tất cả/OK/NG/Chưa đếm (bấm để lọc), nhãn trạng thái.
 - Nhập xuất tồn: chọn nhanh kỳ, tô màu cột. Công thức không đổi.
 - Chưa chạy thử trên trình duyệt.
+
+## Đợt 6: Làm lại Dashboard
+- Bố cục mới: 4 chỉ số chính, dải chỉ số phụ, 2 biểu đồ, tồn theo tên/bộ phận, giao dịch gần nhất, đang bàn giao.
+- Biểu đồ cột nhập/xuất theo tháng và số giao dịch theo loại cũ được thay bằng biểu đồ đường.
+- Chưa chạy thử trên trình duyệt.
