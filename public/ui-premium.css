@@ -30,3 +30,12 @@ td{overflow-wrap:anywhere}.rowacts button{min-height:34px}
 @media screen and (max-width:1100px){#gdash{grid-template-columns:minmax(0,1fr)}}
 @media print{#gdash{display:none}}
 @media screen{#gkpi,#gcat{margin-bottom:14px}#gcat{align-items:center}#gcat input{flex:1;min-width:200px}tr.gx{display:none!important}.gview{font-size:12px;padding:3px 10px;min-height:30px}}
+@media screen{
+#gkk,#gper{margin-bottom:14px}#gkk button{text-align:left;cursor:pointer}#gkk button[aria-pressed=true]{outline:2px solid #2563EB}
+table.nxt th{position:sticky;top:0}table.nxt td:nth-child(5){color:var(--ok)}table.nxt td:nth-child(6){color:var(--warn)}table.nxt td:nth-child(7){font-weight:700}
+#app[data-tab="1"] #reader video{border-radius:10px}
+}
+@media screen and (min-width:1101px){
+#app[data-tab="1"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:start}
+#app[data-tab="1"]>*{grid-column:1/-1;margin:0}#app[data-tab="1"]>.scan{grid-column:1}#app[data-tab="1"]>#info{grid-column:2}
+}

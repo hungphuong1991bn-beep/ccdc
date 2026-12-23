@@ -24,3 +24,9 @@ Chép 3 file vào public/ rồi push lên GitHub.
 - Nút "Sửa SL" (người có quyền sửa; tem còn trong kho). Bắt buộc lý do.
 - Ghi giao dịch "Điều chỉnh" (số cũ, số mới, lý do); report.js tính chênh lệch vào Nhập xuất tồn.
 - Chưa chạy thử trên trình duyệt và Firebase.
+
+## Đợt 5: Xử lý tem, Kiểm kê, Nhập xuất tồn
+- Xử lý tem: hai cột trên màn hình rộng.
+- Kiểm kê: thẻ Tất cả/OK/NG/Chưa đếm (bấm để lọc), nhãn trạng thái.
+- Nhập xuất tồn: chọn nhanh kỳ, tô màu cột. Công thức không đổi.
+- Chưa chạy thử trên trình duyệt.

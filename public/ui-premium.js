@@ -142,3 +142,43 @@ window.fixQty=code=>{
   };
   document.body.append(d);d.showModal();
 };
+
+// ---------- Xử lý tem, Kiểm kê, Nhập xuất tồn ----------
+(()=>{
+const app=document.getElementById('app');
+function kiemKe(){
+  const wrap=app.querySelector('.wrap');
+  if(!wrap||document.getElementById('gkk'))return;
+  const rows=[...wrap.querySelectorAll('tr')].slice(1).filter(r=>r.cells.length>=6);
+  rows.forEach(r=>{
+    const diff=r.cells[5].textContent.trim(),st=diff===''?'no':diff==='0'?'ok':'ng';
+    r.dataset.st=st;
+    r.cells[5].insertAdjacentHTML('beforeend',` <span class="badge ${st==='ok'?'in':st==='ng'?'off':'out'}">${{ok:'OK',ng:'NG',no:'Chưa đếm'}[st]}</span>`);
+  });
+  const bar=document.createElement('div');bar.id='gkk';bar.className='grid kpis';
+  bar.innerHTML=[['','Tất cả lô'],['ok','Khớp (OK)'],['ng','Chênh lệch (NG)'],['no','Chưa đếm']].map(([k,n])=>`<button class="box kpi" data-f="${k}" aria-pressed="${!k}">${n}<b>${rows.filter(r=>!k||r.dataset.st===k).length}</b></button>`).join('');
+  bar.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
+    bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    rows.forEach(r=>{r.classList.toggle('gx',!!f&&r.dataset.st!==f);r.hidden=false});
+    if(wrap.nextElementSibling?.className==='pager')wrap.nextElementSibling.remove();
+    if(!f)paginate();
+  };
+  wrap.before(bar);
+}
+function nxt(){
+  const at=app.querySelector('.nxt-f');
+  if(!at||document.getElementById('gper'))return;
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth();
+  const bar=document.createElement('div');bar.id='gper';bar.className='row';
+  [['Tháng này',new Date(y,m,1),n],['Tháng trước',new Date(y,m-1,1),new Date(y,m,0)],['Năm nay',new Date(y,0,1),n]].forEach(([label,a,b])=>{
+    const btn=document.createElement('button');btn.textContent=label;
+    btn.onclick=()=>{document.getElementById('nf').value=iso(a);document.getElementById('nt').value=iso(b);nxtFilter()};
+    bar.append(btn);
+  });
+  at.before(bar);
+}
+const draw=()=>{if(app.dataset.tab!==String(tab))app.dataset.tab=tab;if(tab===6)kiemKe();if(tab===7)nxt()};
+new MutationObserver(draw).observe(app,{childList:true});draw();
+})();
