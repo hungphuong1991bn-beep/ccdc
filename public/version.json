@@ -1,12 +1,11 @@
 {
- "version": "4.8.0",
+ "version": "4.9.0",
  "build": 1,
  "releaseDate": "2026-12-23",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Bỏ Model khỏi giao diện và Excel; tem QR 50 x 30 mm kiểu kẻ ô, ẩn tiền tố CCDC-",
+ "releaseNotes": "Giao diện mới đồng bộ cho máy tính, máy tính bảng và điện thoại",
  "notes": [
-  "Bỏ Model khỏi giao diện và Excel; tem QR 50 x 30 mm kiểu kẻ ô, ẩn tiền tố CCDC-",
-  "Chọn in 1 hoặc 2 tem mỗi hàng",
-  "Gõ tay mã không có CCDC- vẫn tìm được"
+  "Giao diện mới đồng bộ cho máy tính, máy tính bảng và điện thoại",
+  "Form có nhãn rõ ràng, trang đăng nhập mới"
  ]
 }

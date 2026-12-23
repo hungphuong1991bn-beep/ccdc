@@ -9,9 +9,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="excel.js?v=4.8.0"></script>
-<script src="labels.js?v=4.8.0"></script>
-<script src="report.js?v=4.8.0"></script>
+<script src="excel.js?v=4.9.0"></script>
+<script src="labels.js?v=4.9.0"></script>
+<script src="report.js?v=4.9.0"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
@@ -131,14 +131,16 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 .calc-out{min-height:58px;text-align:right;padding:6px 2px;overflow-wrap:anywhere}.calc-out small{display:block;color:var(--mute)}.calc-out b{font-size:26px}.calc-out.err{color:var(--bad)}
 .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc-keys button{min-height:52px;font-size:22px;touch-action:manipulation}.calc-keys button:not(.go){color:var(--ink)}
 .calc menu{margin:10px 0 0}.calc menu button{min-height:48px;flex:1}
-</style></head><body>
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='screen'">
+<link rel="stylesheet" href="ui.css?v=4.9.0"></head><body>
 <aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div><small id="ver"></small></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê','Nhập xuất tồn'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.8.0';
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.9.0';
 let mustUpdate=false;
 let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false;
 const picked=new Set();
@@ -185,7 +187,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // Hiển thị số lượng kiểu vi-VN (40000 -> 40.000; 1.5 -> 1,5). Chỉ dùng để hiển thị/in, không dùng để lưu hay tạo QR.
 const fmtQty=v=>typeof v==='number'?v.toLocaleString('vi-VN',{maximumFractionDigits:3}):v;
 const table=(h,r)=>`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map((x,i)=>`<td data-l="${h[i].startsWith('<')?'Chọn':h[i]}">${x}</td>`).join('')}</tr>`).join('')||`<tr><td data-l="" colspan="${h.length}">Chưa có dữ liệu</td></tr>`}</table></div>`;
-const field=(id,ph,type='text')=>`<input id="${id}" placeholder="${ph}" type="${type}" autocomplete="off">`;
+const field=(id,ph,type='text')=>`<label class="fld"><span>${ph}</span><input id="${id}" type="${type}" autocomplete="off"></label>`;
 // V4.5: tem đã xóa (ngừng sử dụng) vẫn nằm trong db.lots để tra cứu lịch sử; lots() chỉ lấy tem còn hiệu lực
 const allLots=()=>Object.values(db.lots),lots=()=>allLots().filter(x=>!x.deleted);
 const nvlOf=x=>x&&x.nvl!=null?String(x.nvl):'';
@@ -543,7 +545,7 @@ function start(){
   firebase.database().ref('.info/connected').on('value',s=>{online=s.val()===true;status(online?'Trực tuyến':busy?'Chờ đồng bộ: chưa được xác nhận':wasOnline?'Mất kết nối, đang kết nối lại…':'Đang kết nối…');wasOnline=wasOnline||online});
   firebase.auth().onAuthStateChanged(async u=>{
     if(ref)ref.off();
-    if(!u){ref=null;role='';db={lots:{},log:[],kk:{}};sel='';$('who').textContent='';$('nav').innerHTML='';$('bar').innerHTML='';$('app').innerHTML=`<div class="box row">${field('email','Email','email')}${field('pass','Mật khẩu','password')}<button class="go" onclick="login()">Đăng nhập</button></div>`;return}
+    if(!u){ref=null;role='';db={lots:{},log:[],kk:{}};sel='';$('who').textContent='';$('nav').innerHTML='';$('bar').innerHTML='';$('app').innerHTML=`<div class="box login"><img src="logo.png" alt="AOMAGA" class="logo"><h3>Đăng nhập AOMAGA CCDC</h3>${field('email','Email','email')}${field('pass','Mật khẩu','password')}<button class="go" onclick="login()">Đăng nhập</button></div>`;return}
     me=u.email;const root=firebase.database();
     role=(await root.ref('roles/'+u.uid).get()).val();
     TABS.length=8;if(role==='admin')TABS.push('Quản trị');if(tab>=TABS.length)tab=0;
@@ -628,7 +630,7 @@ function showUpdate(v){
   btn.onclick=async()=>{
     if(busy){msg.textContent='Đang lưu dữ liệu, hãy đợi vài giây rồi bấm lại.';return}
     btn.disabled=true;btn.textContent='Đang tải bản mới…';
-    try{await Promise.all([location.pathname,'index.html','excel.js?v='+v.version,'report.js?v='+v.version,'labels.js?v='+v.version,'firebase-config.js','version.json'].map(async u=>{if(!(await fetch(u,{cache:'reload'})).ok)throw 0}));
+    try{await Promise.all([location.pathname,'index.html','excel.js?v='+v.version,'report.js?v='+v.version,'labels.js?v='+v.version,'ui.css?v='+v.version,'ui.js?v='+v.version,'firebase-config.js','version.json'].map(async u=>{if(!(await fetch(u,{cache:'reload'})).ok)throw 0}));
       tried(v.build);location.replace(location.pathname+'?v='+v.build)}
     catch(e){btn.disabled=false;btn.textContent='Thử lại';msg.textContent='Không tải được bản mới. Hãy kiểm tra mạng.'}
   };
@@ -643,4 +645,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 start();checkUpdate();setInterval(checkUpdate,9e5);
-</script></body></html>
+</script><script src="ui.js?v=4.9.0"></script></body></html>
