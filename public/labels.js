@@ -242,7 +242,14 @@ async function psPrint(){
   const box=$('print');box.innerHTML=printHTML(list,LB);lbPageStyle(LB);
   box.classList.add('measure');const bad=[...new Set(fitLabels(box))];box.classList.remove('measure');
   if(bad.length&&!confirm(`${bad.length} tem có nội dung quá dài, đã co chữ tối đa nhưng vẫn có thể bị cắt. Vẫn in?`))return;
-  setTimeout(()=>window.print(),150);
+  setTimeout(async()=>{
+    // Bản cài Windows: in thẳng khổ 103 x 30 mm. Không có máy Zebra hoặc in lỗi thì mở hộp thoại in như cũ.
+    if(window.ccdcPrint&&LB.mode==='thermal'){
+      const r=await window.ccdcPrint.label(lbGeom(LB).pw,LB.h).catch(()=>null);
+      if(r?.ok)return toast(`Đã gửi lệnh in tới ${r.name}`);
+    }
+    window.print();
+  },150);
 }
 async function psCreate(){
   const d=$('ps');d?.close();

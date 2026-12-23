@@ -1,10 +1,10 @@
 {
- "version": "4.10.0",
- "build": 1,
+ "version": "4.11.0",
+ "build": 2,
  "releaseDate": "2026-12-23",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Báo lỗi ngay tại ô nhập, thông báo mới trong ứng dụng",
+ "releaseNotes": "Bản Windows in tem thẳng ra máy Zebra khổ 103 x 30 mm",
  "notes": [
-  "Báo lỗi ngay tại ô nhập, thông báo mới trong ứng dụng"
+  "Bản Windows in tem thẳng ra máy Zebra khổ 103 x 30 mm"
  ]
 }
