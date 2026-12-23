@@ -116,3 +116,29 @@ function catalog(){
 const draw=()=>{if(tab===2)stockKpi();if(tab===3)catalog()};
 new MutationObserver(draw).observe(app,{childList:true});draw();
 })();
+
+// ---------- Sửa số lượng nhập nhầm: luôn ghi lịch sử "Điều chỉnh" ----------
+window.fixQty=code=>{
+  if(!canEdit()||!ready())return;
+  const x=db.lots[code],before=db;
+  if(!x||x.deleted||x.out||!(x.qty>0))return alert('Chỉ sửa được tem đang còn trong kho');
+  const d=document.createElement('dialog');
+  d.innerHTML='<h3>Sửa số lượng</h3><p></p><label class="fld"><span>Số lượng đúng</span><input type="number" min="0.001" step="any" inputmode="decimal"></label><label class="fld"><span>Lý do (bắt buộc)</span><input type="text" maxlength="100"></label><p role="alert"></p><div class="row"><button data-k="no">Hủy</button><button class="go" data-k="ok">Lưu số lượng</button></div>';
+  const [info,err]=d.querySelectorAll('p'),[num,why]=d.querySelectorAll('input');
+  info.textContent=x.name+' ('+code+'). Số hiện tại: '+fmtQty(x.qty)+' '+x.unit;num.value=x.qty;
+  d.onclose=()=>d.remove();
+  d.querySelector('[data-k=no]').onclick=()=>d.close();
+  d.querySelector('[data-k=ok]').onclick=async()=>{
+    const q=round(+num.value),reason=why.value.trim();
+    if(!(q>0))return err.textContent='Số lượng phải lớn hơn 0';
+    if(q===x.qty)return err.textContent='Số lượng chưa thay đổi';
+    if(!reason)return err.textContent='Nhập lý do sửa';
+    if(db!==before)return err.textContent='Dữ liệu vừa thay đổi ở máy khác. Hãy đóng và mở lại.';
+    if(!ready())return;
+    d.close();
+    const old=x.qty;x.qty=q;
+    log('Điều chỉnh',code,round(Math.abs(q-old)),old,q,'',reason,x.loc);
+    sel='';await done([]);
+  };
+  document.body.append(d);d.showModal();
+};

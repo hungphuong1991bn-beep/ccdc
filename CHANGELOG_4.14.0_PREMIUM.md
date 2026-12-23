@@ -19,3 +19,8 @@ Chép 3 file vào public/ rồi push lên GitHub.
 - Tồn kho: 4 chỉ số tổng hợp.
 - Danh mục: tìm không dấu, lọc còn/hết tồn, nhãn trạng thái, nút Xem tồn.
 - Chưa chạy thử trên trình duyệt.
+
+## Đợt 4: Sửa số lượng ở Tồn kho
+- Nút "Sửa SL" (người có quyền sửa; tem còn trong kho). Bắt buộc lý do.
+- Ghi giao dịch "Điều chỉnh" (số cũ, số mới, lý do); report.js tính chênh lệch vào Nhập xuất tồn.
+- Chưa chạy thử trên trình duyệt và Firebase.

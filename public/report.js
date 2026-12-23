@@ -28,6 +28,7 @@ function nxtEvents(){
       case 'Xuất':push(-q,khoNow(l.code),'Xuất'+(l.loc?' đến '+l.loc:''));break;
       case 'Xóa':push(-q,khoNow(l.code),'Xóa tem: '+(l.loc||''));break;
       case 'Kiểm kê':cur[l.code]=l.loc;push((+l.after||0)-(+l.before||0),l.loc,'Chênh lệch kiểm kê (sổ '+l.before+' → thực tế '+l.after+')');break;
+      case 'Điều chỉnh':cur[l.code]=l.loc;push((+l.after||0)-(+l.before||0),l.loc,'Điều chỉnh do nhập sai (sổ '+l.before+' → '+l.after+')'+(l.to?': '+l.to:''));break;
       case 'Tách':cur[l.code]=l.loc||cur[l.code];break;                       // tách tem: tổng không đổi, không tính
       case 'Điều chuyển':{
         const p=String(l.loc||'').split('→'),a=(p[0]||'').split(' / ')[0].trim(),b=(p[1]||'').split(' / ')[0].trim();
