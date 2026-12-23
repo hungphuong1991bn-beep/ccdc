@@ -9,9 +9,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="excel.js?v=4.11.0"></script>
-<script src="labels.js?v=4.11.0"></script>
-<script src="report.js?v=4.11.0"></script>
+<script src="excel.js?v=4.13.0"></script>
+<script src="labels.js?v=4.13.0"></script>
+<script src="report.js?v=4.13.0"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
@@ -133,14 +133,14 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 .calc menu{margin:10px 0 0}.calc menu button{min-height:48px;flex:1}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='screen'">
-<link rel="stylesheet" href="ui.css?v=4.11.0"></head><body>
+<link rel="stylesheet" href="ui.css?v=4.13.0"></head><body>
 <aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div><small id="ver"></small></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê','Nhập xuất tồn'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.11.0';
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.13.0';
 let mustUpdate=false;
 let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false;
 const picked=new Set();
@@ -206,8 +206,11 @@ function log(type,code,qty,before,after,from='',to='',loc=''){
 // Số lượng một người còn đang giữ của một lô
 const holding=(code,who)=>db.log.filter(l=>l.code===code).reduce((s,l)=>
   s+(l.type==='Xuất'&&l.to===who?l.qty:l.type==='Trả'&&l.from===who?-l.qty:0),0);
-const history=list=>table(['Thời gian','Loại','Mã QR','Tên CCDC','SL','Tồn trước','Tồn sau','Người giao','Người nhận','Vị trí / Ghi chú'],
-  [...list].reverse().map(l=>[esc(l.t),esc(l.type),esc(l.code),esc(nameOf(l.code)),esc(fmtQty(l.qty)),esc(fmtQty(l.before)),esc(fmtQty(l.after)),esc(l.from),esc(l.to),esc(l.loc)]));
+const history=list=>`<div class="cards hlist">${[...list].reverse().map(l=>`<article class="hrow">
+<div><span class="badge ${l.type==='Xuất'?'out':['Hỏng','Mất','Thanh lý','Xóa'].includes(l.type)?'off':'in'}">${esc(l.type)}</span><small>${esc(l.t)}</small></div>
+<div><b>${esc(nameOf(l.code))}</b><small>${esc(l.code)}</small></div>
+<div class="hq"><b>${esc(fmtQty(l.qty))}</b><small>Tồn ${esc(fmtQty(l.before))} → ${esc(fmtQty(l.after))}</small></div>
+<div class="hm">${[['Giao',l.from],['Nhận',l.to],['Vị trí / ghi chú',l.loc],['Người ghi',l.u]].filter(v=>v[1]).map(([k,v])=>`<span><i>${k}</i> ${esc(v)}</span>`).join('')}</div></article>`).join('')||'<p class="box empty">Chưa có giao dịch</p>'}</div>`;
 
 const views=[
 ()=>{const L=lots();
@@ -222,10 +225,10 @@ const views=[
   ${P(2,`<div class="row">${field('nloc','Vị trí mới')}${field('dept','Bộ phận mới')}${field('actor','Người thực hiện')}<button class="go" onclick="transfer()">Điều chuyển</button></div>`)}
   ${P(3,`<p>Sửa tên, Mã NVL, ĐVT, vị trí của tem đang chọn. Mã QR và lịch sử giữ nguyên.</p><div class="row"><button class="go" onclick="editSel()">Sửa thông tin tem</button><button onclick="previewSel()">Xem trước &amp; in tem</button><button class="bad" onclick="delSel()">Xóa tem</button></div>`)}
   ${P(4,`<p>Thao tác này làm tem hiện tại hết hiệu lực.</p><div class="row"><select id="kind"><option>Hỏng</option><option>Mất</option><option>Thanh lý</option></select>${field('bqty','Số lượng','number')}${field('why','Lý do')}${field('by','Người báo')}<button class="bad" onclick="writeOff()">Ghi nhận</button></div>`)}</section>`},
-()=>`<div class="box"><h3>Tạo lô CCDC mới</h3><div class="row">${field('name','Tên CCDC')}${field('nvl','Mã NVL')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button onclick="previewNew()"><i data-lucide="eye"></i> Xem trước tem QR</button><button class="go" onclick="addLot()">Tạo lô mới</button></div><small class="mute">Mã NVL lưu dạng chữ nên giữ nguyên số 0 ở đầu. Mã NVL có thể để trống rồi bổ sung sau bằng nút Sửa.</small></div>
+()=>`<details class="box newlot" ${SNEW||!allLots().length?'open':''} ontoggle="SNEW=this.open"><summary>＋ Tạo lô CCDC mới</summary><div class="row">${field('name','Tên CCDC')}${field('nvl','Mã NVL')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button onclick="previewNew()"><i data-lucide="eye"></i> Xem trước tem QR</button><button class="go" onclick="addLot()">Tạo lô mới</button></div><small class="mute">Mã NVL lưu dạng chữ nên giữ nguyên số 0 ở đầu. Mã NVL có thể để trống rồi bổ sung sau bằng nút Sửa.</small></details>
   ${lastMade&&db.lots[lastMade]?`<div class="box note" id="made"><span>Đã tạo <b>${esc(lastMade)}</b>.</span><button class="go" data-act="prev" data-c="${esc(lastMade)}">Xem trước &amp; in tem</button><button onclick="lastMade='';this.closest('.box').remove()">Ẩn</button></div>`:''}
-  <div class="row filt"><input id="sq" type="search" placeholder="Tìm mã QR, tên, Mã NVL, vị trí" value="${esc(SQ)}" oninput="stockFilter()">${nvlSelect()}<label class="chk1"><input type="checkbox" id="sd" ${SD?'checked':''} onchange="stockFilter()"> Hiện tem đã xóa</label><button onclick="clearStockFilter()">Xóa lọc</button><small id="scount" class="mute"></small></div>
-  <div class="row"><button onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button><button onclick="exportTags()">Xuất Excel tem QR</button></div>
+  <div class="row filt"><input id="sq" type="search" placeholder="Tìm mã QR, tên, Mã NVL, vị trí" value="${esc(SQ)}" oninput="stockFilter()">${nvlSelect()}<select id="ss" aria-label="Sắp xếp" onchange="stockFilter()">${[['','Thứ tự tạo'],['new','Mã mới nhất'],['name','Tên A–Z'],['loc','Vị trí'],['qty','Tồn nhiều nhất']].map(([v,t])=>`<option value="${v}" ${SS===v?'selected':''}>${t}</option>`).join('')}</select><button onclick="SL=!SL;render()">${SL?'Xem dạng lưới':'Xem dạng danh sách'}</button><label class="chk1"><input type="checkbox" id="sd" ${SD?'checked':''} onchange="stockFilter()"> Hiện tem đã xóa</label><button onclick="clearStockFilter()">Xóa lọc</button><small id="scount" class="mute"></small></div>
+  <div class="row"><button onclick="pickAll(true)">Chọn tất cả</button><button onclick="pickAll(false)">Bỏ chọn</button><button class="go" onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button><button onclick="exportTags()">Xuất Excel tem QR</button></div>
   <div id="stk">${stockTable()}</div>`,
 ()=>'<div class="row"><button onclick="exportCatalog()">Xuất Excel danh mục</button></div>'+table(['Tên CCDC','Mã NVL','ĐVT','Số lô','Tổng tồn'],catalogRows().map(r=>r.map((v,i)=>esc(i>2?fmtQty(v):v)))),
 ()=>`<div class="box"><p>Dòng đầu của file Excel cần có các cột: <b>Mã QR</b> (để trống nếu chưa có), <b>Tên CCDC</b>, <b>ĐVT</b>, <b>Số lượng</b>, <b>Vị trí</b>. Có thể thêm cột <b>Mã NVL</b> (cột Mã NVL nên đặt định dạng Text để giữ số 0 đầu).</p>
@@ -233,7 +236,7 @@ const views=[
 ()=>`<div class="row"><input id="lf" placeholder="Lọc theo mã, tên, người, vị trí" oninput="later()"><label>Từ <input id="d1" type="date" onchange="filterLog()"></label><label>Đến <input id="d2" type="date" onchange="filterLog()"></label><button onclick="exportLog()">Xuất Excel</button></div><div id="hist">${history(db.log)}</div>`,
 ()=>{const L=Object.values(db.lots).filter(x=>x.qty>0),done=Object.keys(db.kk).length;
   return `<div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button onclick="camera('kcode')">Quét bằng camera</button>${photoBtn('kcode')}${calcField()}<button class="go" onclick="count()">Ghi số đếm</button></div>
-  <div id="reader" style="max-width:320px"></div>Đã đếm ${done}/${L.length} lô.</div>
+  <div id="reader" style="max-width:320px"></div><p class="prog">Đã đếm <b>${done}/${L.length}</b> lô<progress max="${L.length||1}" value="${done}"></progress></p></div>
   <div class="row"><button onclick="exportKK()">Xuất Excel</button><button class="go" onclick="closeKK()">Chốt kiểm kê</button></div>
   ${table(['Mã QR','Tên CCDC','Vị trí','Sổ sách','Thực tế','Chênh lệch'],kkRows().map(r=>r.map((v,i)=>esc(i>2?fmtQty(v):v))))}`}
 ];
@@ -306,17 +309,29 @@ const catalogRows=()=>{const g={};lots().forEach(x=>{const k=[x.name,nvlOf(x),x.
 function nvlSelect(){const vs=[...new Set(lots().map(nvlOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})),o=(v,t)=>`<option value="${esc(v)}" ${v===SN?'selected':''}>${esc(t)}</option>`;
   return `<select id="sn" aria-label="Lọc theo Mã NVL" onchange="stockFilter()">${o('','Tất cả Mã NVL')}${o(':has','Đã có Mã NVL')}${o(':none','Chưa có Mã NVL')}${vs.map(v=>o('v:'+v,'NVL: '+v)).join('')}</select>`}
 const nvlMatch=x=>!SN||(SN===':has'?!!nvlOf(x):SN===':none'?!nvlOf(x):SN.startsWith('v:')?nvlOf(x)===SN.slice(2):true);
-const stockRows=()=>{const q=SQ.trim().toLowerCase();return allLots().filter(x=>(SD||!x.deleted)&&nvlMatch(x)&&(!q||[x.code,x.name,nvlOf(x),x.unit,x.loc,x.dept].join(' ').toLowerCase().includes(q)))};
+let ST='',SS='',SL=false,SNEW=false;
+const stockState=x=>x.deleted?['off','Đã xóa']:x.out?['out','Đã xuất']:x.qty>0?['in','Trong kho']:['off','Hết hiệu lực'];
+const stockRows=()=>{const r=stockBase().filter(x=>!ST||stockState(x)[0]===ST),t=(a,b)=>String(a||'').localeCompare(String(b||''),'vi',{numeric:true});
+  return SS?r.sort((a,b)=>SS==='name'?t(a.name,b.name):SS==='loc'?t(a.loc,b.loc):SS==='qty'?b.qty-a.qty:t(b.code,a.code)):r};
+const stockBase=()=>{const q=SQ.trim().toLowerCase();return allLots().filter(x=>(SD||!x.deleted)&&nvlMatch(x)&&(!q||[x.code,x.name,nvlOf(x),x.unit,x.loc,x.dept].join(' ').toLowerCase().includes(q)))};
 function stockTable(){
-  const rows=stockRows(),del=canDelete(),ed=canEdit();
+  const rows=stockRows(),del=canDelete(),ed=canEdit(),last={},units={};
+  db.log.forEach(l=>last[l.code]=l);
+  const state=stockState,base=stockBase(),hist={};
+  db.log.forEach(l=>(hist[l.code]=hist[l.code]||[]).push(l));
+  rows.forEach(x=>{if(!x.deleted&&x.qty>0)units[x.unit]=round((units[x.unit]||0)+x.qty)});
+  const n=c=>rows.filter(x=>state(x)[1]===c).length;
   setTimeout(()=>{const c=$('scount');if(c)c.textContent=`${rows.length} tem`});
-  return table(['<input type="checkbox" onclick="pickAll(this.checked)" aria-label="Chọn tất cả">','Mã QR','Tên CCDC','Mã NVL','ĐVT','Tồn','Vị trí','Thao tác'],rows.map(x=>{
-    const ok=printable(x);
-    return [`<input type="checkbox" class="pick" value="${esc(x.code)}" ${picked.has(x.code)?'checked':''} ${ok?'':'disabled'}>`,
-      esc(x.code)+(x.deleted?' <span class="badge off">Đã xóa</span>':''),esc(x.name),nvlOf(x)?esc(nvlOf(x)):'<span class="nil">—</span>',esc(x.unit),fmtQty(x.qty),esc(x.loc),
-      `<div class="rowacts"><button class="sm" data-act="prev" data-c="${esc(x.code)}" ${ok?'':'disabled'}>Xem tem</button>${ed&&!x.deleted?`<button class="sm" data-act="edit" data-c="${esc(x.code)}">Sửa</button>`:''}${del&&!x.deleted?`<button class="sm bad" data-act="del" data-c="${esc(x.code)}">Xóa</button>`:''}</div>`]}))}
-function stockFilter(){SQ=$('sq').value;SN=$('sn').value;SD=$('sd').checked;pages={};$('stk').innerHTML=stockTable();paginate()}
-function clearStockFilter(){SQ=SN='';SD=false;render()}
+  return `<div class="chips" role="group" aria-label="Lọc theo trạng thái">${[['','Tất cả'],['in','Trong kho'],['out','Đã xuất'],['off','Hết hiệu lực']].map(([k,v])=>`<button class="${ST===k?'on':''}" aria-pressed="${ST===k}" onclick="ST='${k}';stockFilter()">${v} <b>${base.filter(x=>!k||state(x)[0]===k).length}</b></button>`).join('')}</div><div class="stats">${[['Tem hiển thị',rows.length],['Trong kho',n('Trong kho')],['Đã xuất',n('Đã xuất')],['Chưa có Mã NVL',rows.filter(x=>!nvlOf(x)).length]].map(([k,v])=>`<div><small>${k}</small><b>${fmtQty(v)}</b></div>`).join('')}<div class="units"><small>Tổng tồn theo đơn vị</small><p>${Object.entries(units).map(([u,v])=>`<span><b>${fmtQty(v)}</b> ${esc(u)}</span>`).join('')||'<span>0</span>'}</p></div></div>
+  <div class="cards sgrid ${SL?'slist':''}">${rows.map(x=>{const ok=printable(x),[c,label]=state(x),l=last[x.code],code=esc(x.code);
+    return `<article class="scard ${c}"><header><input type="checkbox" class="pick" aria-label="Chọn ${code}" value="${code}" ${picked.has(x.code)?'checked':''} ${ok?'':'disabled'}><span class="code">${code}</span><span class="badge ${c}">${label}</span></header>
+    <h4>${esc(x.name)}</h4><p class="qty"><b>${fmtQty(x.qty)}</b> ${esc(x.unit)}${x.out?`<small>Đang sử dụng: ${fmtQty(x.out.left)}</small>`:''}</p>
+    <dl>${[['Mã NVL',nvlOf(x)],['Vị trí',x.out?x.out.loc:x.loc],['Bộ phận',x.dept],['Tem gốc',x.parent]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>
+    <p class="last">${l?`Gần nhất: ${esc(l.type)} ${esc(fmtQty(l.qty))}, ${esc(l.t)}`:'Chưa có giao dịch'}</p>
+    ${hist[x.code]?`<details><summary>Lịch sử (${hist[x.code].length})</summary>${hist[x.code].slice(-5).reverse().map(h=>`<div class="ev"><span><b>${esc(h.type)}</b> ${esc(fmtQty(h.qty))}${h.loc?', '+esc(h.loc):''}</span><small>${esc(h.t)}</small></div>`).join('')}</details>`:''}
+    <footer><button class="sm" data-act="prev" data-c="${code}" ${ok?'':'disabled'}>Xem tem</button>${ed&&!x.deleted?`<button class="sm" data-act="edit" data-c="${code}">Sửa</button>`:''}${del&&!x.deleted?`<button class="sm bad" data-act="del" data-c="${code}">Xóa</button>`:''}</footer></article>`}).join('')||'<p class="box empty">Không có tem phù hợp. Hãy xóa lọc hoặc tạo lô mới.</p>'}</div>`}
+function stockFilter(){SQ=$('sq').value;SN=$('sn').value;SD=$('sd').checked;SS=$('ss').value;pages={};$('stk').innerHTML=stockTable();paginate()}
+function clearStockFilter(){SQ=SN=ST=SS='';SD=false;render()}
 function pickAll(on){stockRows().filter(printable).forEach(x=>on?picked.add(x.code):picked.delete(x.code));document.querySelectorAll('.pick:not(:disabled)').forEach(c=>c.checked=on)}
 document.addEventListener('change',e=>{const t=e.target;if(t.classList?.contains('pick'))t.checked?picked.add(t.value):picked.delete(t.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const c=b.dataset.c;
@@ -364,8 +379,8 @@ function filtered(){
 function filterLog(){pages={};$('hist').innerHTML=history(filtered());paginate()}
 let timer,pages={};const later=()=>{clearTimeout(timer);timer=setTimeout(filterLog,250)};
 function paginate(){
-  document.querySelectorAll('#app .wrap').forEach((w,i)=>{
-    const rows=[...w.querySelectorAll('tr')].slice(1),key=tab+':'+i,n=Math.ceil(rows.length/50);
+  document.querySelectorAll('#app .wrap,#app .cards').forEach((w,i)=>{
+    const rows=w.classList.contains('cards')?[...w.children]:[...w.querySelectorAll('tr')].slice(1),key=tab+':'+i,n=Math.ceil(rows.length/50);
     if(w.nextElementSibling?.className==='pager')w.nextElementSibling.remove();
     if(n<2)return;const at=Math.min(pages[key]||0,n-1);rows.forEach((t,j)=>t.hidden=Math.floor(j/50)!==at);
     const bar=document.createElement('div');bar.className='pager';bar.innerHTML=`<button>Trước</button><span>Trang ${at+1}/${n}, ${rows.length} dòng</span><button>Sau</button>`;
@@ -645,4 +660,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 start();checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.11.0"></script></body></html>
+</script><script src="ui.js?v=4.13.0"></script></body></html>
