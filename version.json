@@ -1,0 +1,10 @@
+{
+ "version": "4.12.0",
+ "build": 3,
+ "releaseDate": "2026-12-23",
+ "minimumVersion": "3.0.0",
+ "releaseNotes": "Giao diện mới: tồn kho và lịch sử dạng thẻ, không cuộn ngang",
+ "notes": [
+  "Giao diện mới: tồn kho và lịch sử dạng thẻ, không cuộn ngang"
+ ]
+}
