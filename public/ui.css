@@ -43,3 +43,10 @@ button,input,select{min-height:44px}input[type=checkbox]{min-height:0;width:22px
 @media screen and (max-width:600px){.wrap{box-shadow:none}tr{box-shadow:var(--sh)}td{padding:6px 14px;font-size:14px}td::before{font-size:13px;flex:none}.rowacts button{min-height:44px;min-width:64px}}
 @media screen and (max-width:340px){.kpis{grid-template-columns:1fr}}
 @media screen and (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--ink:#e9edf5;--mute:#a3afc4;--line:#2a3750;--cu:#2f7fd0;--head:#1b263c;--ok:#4cc38a;--warn:#e6ac4c;--bad:#ff8a85}.tabs button.on,#bar button.on,.kpi svg{color:#7dbcff}}
+@media screen{
+input[aria-invalid]{border-color:var(--bad);box-shadow:0 0 0 2px #b3261e26}.err{color:var(--bad);font-weight:500}
+.fld{align-self:flex-start}
+.msg{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;width:min(460px,calc(100vw - 24px));display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;box-shadow:0 10px 30px #0b234140;font-size:14px}
+.msg span{flex:1;white-space:pre-line;overflow-wrap:anywhere}
+#app .tabs button.on{color:var(--cu)}
+}

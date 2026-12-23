@@ -1,11 +1,10 @@
 {
- "version": "4.9.0",
+ "version": "4.10.0",
  "build": 1,
  "releaseDate": "2026-12-23",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Giao diện mới đồng bộ cho máy tính, máy tính bảng và điện thoại",
+ "releaseNotes": "Báo lỗi ngay tại ô nhập, thông báo mới trong ứng dụng",
  "notes": [
-  "Giao diện mới đồng bộ cho máy tính, máy tính bảng và điện thoại",
-  "Form có nhãn rõ ràng, trang đăng nhập mới"
+  "Báo lỗi ngay tại ô nhập, thông báo mới trong ứng dụng"
  ]
 }
