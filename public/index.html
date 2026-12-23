@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="excel.js?v=4.5.0"></script>
 <script src="labels.js?v=4.6.2"></script>
-<script src="report.js?v=4.6.0"></script>
+<script src="report.js?v=4.6.1"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
@@ -61,7 +61,8 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 table.nxt{width:100%}.nxt .r{text-align:right;font-variant-numeric:tabular-nums}.nxt tr.hid{display:none}.nxt-g{cursor:pointer}.nxt-g td{background:#315ef61a}.nxt-i{cursor:pointer}.nxt-i:hover td{background:#315ef60f}
 .nxt .ind{display:inline-block;width:20px}.nxt .caret{display:inline-block;width:14px}.nxt .neg{color:var(--bad)}.nxt .b td{font-weight:700}.nxt .tot td{border-top:2px solid var(--ink)}
 .nxt-warn{background:#e9a23b26;padding:8px 14px;border-radius:8px;margin:8px 0;font-size:13px}.nxt-f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.nxt-f label.grow{flex:1 1 240px}.nxt-f label.chk1{display:flex}
-dialog.nxtd{width:min(940px,96vw);max-height:92vh;overflow:auto}.nxtp h3{text-align:center;margin:0 0 8px}.nxt-h{margin-bottom:10px;line-height:1.6}
+dialog.nxtd{width:min(940px,96vw);max-height:92vh;overflow:auto}
+@media screen and (max-width:600px){.nxt.led td:empty{display:none}.nxt.led .tot td{border-top:0}.nxt.led .tot{border-top:2px solid var(--ink)}}.nxtp h3{text-align:center;margin:0 0 8px}.nxt-h{margin-bottom:10px;line-height:1.6}
 /* ===== V4.5: tem QR, Print Studio, sửa/xóa ===== */
 .sm{min-height:32px;padding:4px 10px;font-size:13px}.sm.bad,button.bad{color:var(--bad);border-color:var(--bad)}button.bad:disabled{color:var(--mute);border-color:var(--line)}
 .rowacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.mute{color:var(--mute)}.nil{font-style:normal;color:var(--mute)}

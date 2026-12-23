@@ -58,7 +58,7 @@ function nxtCompute(){
   // nhóm cây: Mặt hàng (tên) > Model / Mã NVL. Tổng nhóm cộng riêng từng ĐVT.
   const groups=[];
   list.forEach(it=>{let g=groups.find(x=>x.name===it.name);if(!g)groups.push(g={name:it.name,items:[]});g.items.push(it)});
-  groups.forEach((g,i)=>{g.id='g'+i;g.units={};g.items.forEach(it=>{const u=g.units[it.unit]=g.units[it.unit]||{open:0,in:0,out:0,close:0};['open','in','out','close'].forEach(f=>u[f]+=it[f])})});
+  groups.forEach(g=>{g.id=g.name;g.units={};g.items.forEach(it=>{const u=g.units[it.unit]=g.units[it.unit]||{open:0,in:0,out:0,close:0};['open','in','out','close'].forEach(f=>u[f]+=it[f])})});
   return {groups,list,khos,bad};
 }
 const nxtItemName=it=>it.name+(it.model?' – '+it.model:'');
@@ -71,9 +71,9 @@ function nxtRows(){
     const open=NXT.open.has(g.id),single=g.items.length===1;
     const unitsL=Object.keys(g.units).map(u=>`<div>${esc(u||'—')}</div>`).join('');
     if(single){const it=g.items[0];h+=nxtLeaf(it,'');return}
-    h+=`<tr class="nxt-g" data-act="nxt-toggle" data-g="${g.id}"><td data-l="Mã số"></td><td data-l="Mặt hàng"><b class="caret">${open?'▾':'▸'}</b> <b>${esc(g.name)}</b> <small class="mute">(${g.items.length})</small></td><td data-l="ĐVT">${unitsL}</td>`+
+    h+=`<tr class="nxt-g" data-act="nxt-toggle" data-g="${esc(g.id)}"><td data-l="Mã số"></td><td data-l="Mặt hàng"><b class="caret">${open?'▾':'▸'}</b> <b>${esc(g.name)}</b> <small class="mute">(${g.items.length})</small></td><td data-l="ĐVT">${unitsL}</td>`+
       ['open','in','out','close'].map((f,i)=>`<td class="r" data-l="${['Tồn đầu kỳ','Nhập','Xuất','Tồn cuối kỳ'][i]}"><b>${cell(f,g)}</b></td>`).join('')+'</tr>';
-    g.items.forEach(it=>{h+=nxtLeaf(it,`nxt-c ${open?'':'hid'}" data-p="${g.id}`)});
+    g.items.forEach(it=>{h+=nxtLeaf(it,`nxt-c ${open?'':'hid'}" data-p="${esc(g.id)}`)});
   });
   return {html:h||'<tr><td colspan="7" class="mute" style="padding:18px">Không có vật tư phát sinh trong điều kiện lọc.</td></tr>',khos,bad,groups};
 }
@@ -84,6 +84,7 @@ function nxtLeaf(it,cls){
 function nxtTable(){
   const r=nxtRows();
   const warn=[];
+  if(NXT.from&&NXT.to&&NXT.from>NXT.to)warn.push('“Từ ngày” đang sau “Đến ngày”, hãy chọn lại.');
   if(r.bad.noDate)warn.push(`${r.bad.noDate} dòng nhật ký không đọc được ngày nên bị bỏ qua.`);
   if(r.bad.dec3)warn.push('Có số lượng lẻ quá 2 chữ số thập phân; hiển thị được làm tròn 2 chữ số.');
   return `${warn.map(w=>`<div class="nxt-warn">⚠ ${esc(w)}</div>`).join('')}<div class="wrap"><table class="nxt"><tr><th>Mã số</th><th>Mặt hàng</th><th>ĐVT</th><th class="r">Tồn đầu kỳ</th><th class="r">Nhập</th><th class="r">Xuất</th><th class="r">Tồn cuối kỳ</th></tr>${r.html}</table></div>`;
@@ -115,9 +116,9 @@ function nxtLedgerData(k){
 }
 function nxtLedgerHTML(L){
   const it=L.it;
-  const body=`<tr class="b"><td></td><td></td><td>Tồn đầu kỳ</td><td></td><td></td><td class="r">${nxtFmt(unth(L.open))}</td></tr>`+
-    L.lines.map(r=>`<tr><td>${esc(r.doc)}</td><td>${nxtVN(r.date)}</td><td>${esc(r.text)}</td><td class="r">${r.in?nxtFmt(unth(r.in)):''}</td><td class="r">${r.out?nxtFmt(unth(r.out)):''}</td><td class="r">${nxtFmt(unth(r.bal))}</td></tr>`).join('')+
-    `<tr class="b tot"><td></td><td></td><td>Cộng phát sinh / Tồn cuối kỳ</td><td class="r">${nxtFmt(unth(L.tin))}</td><td class="r">${nxtFmt(unth(L.tout))}</td><td class="r">${nxtFmt(unth(L.close))}</td></tr>`;
+  const body=`<tr class="b"><td></td><td></td><td data-l="Diễn giải">Tồn đầu kỳ</td><td></td><td></td><td class="r" data-l="Tồn">${nxtFmt(unth(L.open))}</td></tr>`+
+    L.lines.map(r=>`<tr><td data-l="Số chứng từ">${esc(r.doc)}</td><td data-l="Ngày">${nxtVN(r.date)}</td><td data-l="Diễn giải">${esc(r.text)}</td><td class="r" data-l="Nhập">${r.in?nxtFmt(unth(r.in)):''}</td><td class="r" data-l="Xuất">${r.out?nxtFmt(unth(r.out)):''}</td><td class="r" data-l="Tồn">${nxtFmt(unth(r.bal))}</td></tr>`).join('')+
+    `<tr class="b tot"><td></td><td></td><td data-l="Diễn giải">Cộng phát sinh / Tồn cuối kỳ</td><td class="r" data-l="Tổng nhập">${nxtFmt(unth(L.tin))}</td><td class="r" data-l="Tổng xuất">${nxtFmt(unth(L.tout))}</td><td class="r" data-l="Tồn cuối kỳ">${nxtFmt(unth(L.close))}</td></tr>`;
   const ok=L.tin===L.summary.in&&L.tout===L.summary.out&&L.close===L.summary.close;
   return `<div class="nxtp"><h3>SỔ CHI TIẾT VẬT TƯ</h3><div class="nxt-h"><b>${esc(nxtItemName(it))}</b><br>Mã số: ${esc(nxtMa(it))} · ĐVT: ${esc(it.unit||'—')}<br>${esc(nxtPeriod())}</div>
   <table class="nxt led"><tr><th>Số chứng từ</th><th>Ngày</th><th>Diễn giải</th><th class="r">Nhập</th><th class="r">Xuất</th><th class="r">Tồn</th></tr>${body}</table>
