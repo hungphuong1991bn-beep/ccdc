@@ -9,9 +9,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="excel.js?v=4.6.1"></script>
-<script src="labels.js?v=4.6.2"></script>
-<script src="report.js?v=4.6.1"></script>
+<script src="excel.js?v=4.8.0"></script>
+<script src="labels.js?v=4.8.0"></script>
+<script src="report.js?v=4.8.0"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
@@ -98,32 +98,21 @@ dialog.ps{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;p
 #print{display:none}#print.measure{display:block;position:fixed;left:-99999px;top:0;visibility:hidden}
 .lbroot{--k:1}
 .pg{width:var(--w);height:var(--h);overflow:hidden;flex:none}
-.pg.duo{width:calc(2*var(--w) + 3mm);display:flex;gap:3mm}
+.pg.duo{width:var(--pw);display:flex;gap:3mm}
 .sheet{display:grid;grid-template-columns:repeat(var(--cols),var(--w));grid-auto-rows:var(--h);gap:var(--g);justify-content:start;align-content:start}
 .pp{background:#fff;box-sizing:border-box}
-.tm{box-sizing:border-box;width:var(--w);height:var(--h);padding:.4mm;background:#fff;color:#000;overflow:hidden;font-family:Arial,"Helvetica Neue",Helvetica,"Segoe UI",sans-serif;font-weight:var(--fw);line-height:1.15;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:left}
-.tm *{box-sizing:border-box;margin:0;color:#000}.tm .nil{color:#000;font-weight:400}
-.tm-box{width:100%;height:100%;display:flex;gap:1.2mm;padding:var(--m);border:.25mm solid transparent;border-radius:.8mm}
+.tm{box-sizing:border-box;width:var(--w);height:var(--h);padding:var(--m);background:#fff;color:#000;overflow:hidden;font-family:"Times New Roman",Tinos,"Liberation Serif",serif;font-weight:var(--fw);line-height:1.1;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tm *{box-sizing:border-box;margin:0;color:#000}
+.tm-box{width:100%;height:100%;display:flex;border:.3mm solid transparent}
+.tm-l{flex:1;min-width:0;display:flex;flex-direction:column;border-right:.3mm solid #000}
+.tm-c{flex:1 1 0;min-height:0;display:flex;align-items:center;padding:0 .7mm;overflow:hidden;border-top:.25mm solid #000;font-size:calc(var(--fs)*var(--k,1))}
+.tm-c span{display:block;width:100%;overflow-wrap:anywhere}
+.tm-hd{flex-grow:1.2;border-top:0;text-align:center;font-weight:800;font-size:calc(var(--fs)*1.35*var(--k,1))}
+.tm-nm{flex-grow:2}
 .tm.bd .tm-box{border-color:#000}
-.tm-l{flex:1 1 0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.tm-hd{align-self:flex-start;background:#000;color:#fff!important;font-weight:800;font-size:calc(var(--fs)*1.05*var(--k));letter-spacing:.14em;padding:.35mm 1.2mm;border-radius:.5mm;line-height:1.2;white-space:nowrap}
-.tm-nm{font-size:calc(var(--fs)*1.3*var(--k));font-weight:800;margin-top:.9mm;overflow-wrap:anywhere}
-.tm-ft{margin-top:auto;padding-top:.6mm}
-.tm-kv{display:grid;grid-template-columns:auto 1fr;gap:0 1mm;font-size:calc(var(--fs)*var(--k));align-items:baseline}
-.tm-kv span{font-size:.78em;font-weight:600;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
-.tm-kv b{font-weight:800;overflow-wrap:anywhere}
-.tm-sys{margin-top:.7mm;font-size:calc(var(--fs)*.55*var(--sk,1));font-weight:700;letter-spacing:.04em;border-top:.2mm solid #000;padding-top:.4mm;white-space:nowrap;overflow:hidden}
-.tm-r{flex:none;width:var(--qr);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tm-r{flex:none;width:calc(var(--qr) + .4mm);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .tm-r svg{display:block;width:var(--qr);height:var(--qr)}
-.tm-cd{margin-top:.4mm;font-family:"Courier New",Consolas,monospace;font-weight:700;white-space:nowrap;line-height:1}
-.tm-classic .tm-box{border:.3mm solid #000;border-radius:0;padding:0;gap:0}
-.tm-classic .tm-l{border-right:.3mm solid #000}
-.tm-classic .tm-hd{align-self:stretch;text-align:center;background:none;color:#000!important;border-bottom:.3mm solid #000;border-radius:0;padding:.5mm 0;font-size:calc(var(--fs)*1.2*var(--k))}
-.tm-classic .tm-nm{margin:0;padding:.6mm 1mm;flex:1 1 auto;display:flex;align-items:center}
-.tm-classic .tm-ft{margin-top:0;padding:0}
-.tm-classic .tm-kv{padding:.5mm 1mm;border-top:.3mm solid #000}
-.tm-classic .tm-sys{margin:0;padding:.4mm 1mm;border-top:.3mm solid #000}
-.tm-classic .tm-r{width:calc(var(--qr) + 2*var(--m));padding:var(--m)}
+.tm-cd{font-family:"Courier New",Consolas,monospace;font-weight:700;white-space:nowrap;line-height:1.1}
 @media print{
  html,body{margin:0!important;padding:0!important;background:#fff!important;width:auto!important;height:auto!important;overflow:visible!important}
  body>*:not(#print){display:none!important}
@@ -144,12 +133,12 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 .calc menu{margin:10px 0 0}.calc menu button{min-height:48px;flex:1}
 </style></head><body>
 <aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div><small id="ver"></small></div></aside>
-<header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Model, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê','Nhập xuất tồn'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.6.0';
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.8.0';
 let mustUpdate=false;
 let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false;
 const picked=new Set();
@@ -229,15 +218,15 @@ const views=[
   ${P(0,`<div class="row">${field('loc','Vị trí')}<button class="go" onclick="issue()">Xuất nguyên tem</button></div><div class="row">${field('qty','Số lượng trả','number')}<button onclick="giveBack()">Nhận trả</button></div>`)}
   ${P(1,`<p>Các phần cộng lại phải bằng số đang tồn.</p><div class="row">${field('parts','Ví dụ: 6+4')}<button class="go" onclick="splitTag()">Tách tem</button></div>`)}
   ${P(2,`<div class="row">${field('nloc','Vị trí mới')}${field('dept','Bộ phận mới')}${field('actor','Người thực hiện')}<button class="go" onclick="transfer()">Điều chuyển</button></div>`)}
-  ${P(3,`<p>Sửa tên, Model, Mã NVL, ĐVT, vị trí của tem đang chọn. Mã QR và lịch sử giữ nguyên.</p><div class="row"><button class="go" onclick="editSel()">Sửa thông tin tem</button><button onclick="previewSel()">Xem trước &amp; in tem</button><button class="bad" onclick="delSel()">Xóa tem</button></div>`)}
+  ${P(3,`<p>Sửa tên, Mã NVL, ĐVT, vị trí của tem đang chọn. Mã QR và lịch sử giữ nguyên.</p><div class="row"><button class="go" onclick="editSel()">Sửa thông tin tem</button><button onclick="previewSel()">Xem trước &amp; in tem</button><button class="bad" onclick="delSel()">Xóa tem</button></div>`)}
   ${P(4,`<p>Thao tác này làm tem hiện tại hết hiệu lực.</p><div class="row"><select id="kind"><option>Hỏng</option><option>Mất</option><option>Thanh lý</option></select>${field('bqty','Số lượng','number')}${field('why','Lý do')}${field('by','Người báo')}<button class="bad" onclick="writeOff()">Ghi nhận</button></div>`)}</section>`},
-()=>`<div class="box"><h3>Tạo lô CCDC mới</h3><div class="row">${field('name','Tên CCDC')}${field('model','Model')}${field('nvl','Mã NVL')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button onclick="previewNew()"><i data-lucide="eye"></i> Xem trước tem QR</button><button class="go" onclick="addLot()">Tạo lô mới</button></div><small class="mute">Mã NVL lưu dạng chữ nên giữ nguyên số 0 ở đầu. Model và Mã NVL có thể để trống rồi bổ sung sau bằng nút Sửa.</small></div>
+()=>`<div class="box"><h3>Tạo lô CCDC mới</h3><div class="row">${field('name','Tên CCDC')}${field('nvl','Mã NVL')}${field('unit','ĐVT')}${field('qty','Số lượng','number')}${field('loc','Vị trí')}<button onclick="previewNew()"><i data-lucide="eye"></i> Xem trước tem QR</button><button class="go" onclick="addLot()">Tạo lô mới</button></div><small class="mute">Mã NVL lưu dạng chữ nên giữ nguyên số 0 ở đầu. Mã NVL có thể để trống rồi bổ sung sau bằng nút Sửa.</small></div>
   ${lastMade&&db.lots[lastMade]?`<div class="box note" id="made"><span>Đã tạo <b>${esc(lastMade)}</b>.</span><button class="go" data-act="prev" data-c="${esc(lastMade)}">Xem trước &amp; in tem</button><button onclick="lastMade='';this.closest('.box').remove()">Ẩn</button></div>`:''}
-  <div class="row filt"><input id="sq" type="search" placeholder="Tìm mã QR, tên, Model, Mã NVL, vị trí" value="${esc(SQ)}" oninput="stockFilter()">${nvlSelect()}<label class="chk1"><input type="checkbox" id="sd" ${SD?'checked':''} onchange="stockFilter()"> Hiện tem đã xóa</label><button onclick="clearStockFilter()">Xóa lọc</button><small id="scount" class="mute"></small></div>
+  <div class="row filt"><input id="sq" type="search" placeholder="Tìm mã QR, tên, Mã NVL, vị trí" value="${esc(SQ)}" oninput="stockFilter()">${nvlSelect()}<label class="chk1"><input type="checkbox" id="sd" ${SD?'checked':''} onchange="stockFilter()"> Hiện tem đã xóa</label><button onclick="clearStockFilter()">Xóa lọc</button><small id="scount" class="mute"></small></div>
   <div class="row"><button onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button><button onclick="exportTags()">Xuất Excel tem QR</button></div>
   <div id="stk">${stockTable()}</div>`,
-()=>'<div class="row"><button onclick="exportCatalog()">Xuất Excel danh mục</button></div>'+table(['Tên CCDC','Model','Mã NVL','ĐVT','Số lô','Tổng tồn'],catalogRows().map(r=>r.map((v,i)=>esc(i>3?fmtQty(v):v)))),
-()=>`<div class="box"><p>Dòng đầu của file Excel cần có các cột: <b>Mã QR</b> (để trống nếu chưa có), <b>Tên CCDC</b>, <b>ĐVT</b>, <b>Số lượng</b>, <b>Vị trí</b>. Có thể thêm cột <b>Model</b> và <b>Mã NVL</b> (cột Mã NVL nên đặt định dạng Text để giữ số 0 đầu).</p>
+()=>'<div class="row"><button onclick="exportCatalog()">Xuất Excel danh mục</button></div>'+table(['Tên CCDC','Mã NVL','ĐVT','Số lô','Tổng tồn'],catalogRows().map(r=>r.map((v,i)=>esc(i>2?fmtQty(v):v)))),
+()=>`<div class="box"><p>Dòng đầu của file Excel cần có các cột: <b>Mã QR</b> (để trống nếu chưa có), <b>Tên CCDC</b>, <b>ĐVT</b>, <b>Số lượng</b>, <b>Vị trí</b>. Có thể thêm cột <b>Mã NVL</b> (cột Mã NVL nên đặt định dạng Text để giữ số 0 đầu).</p>
   <input type="file" accept=".xlsx,.xls" onchange="importFile(this.files[0])"><p id="result"></p></div>`,
 ()=>`<div class="row"><input id="lf" placeholder="Lọc theo mã, tên, người, vị trí" oninput="later()"><label>Từ <input id="d1" type="date" onchange="filterLog()"></label><label>Đến <input id="d2" type="date" onchange="filterLog()"></label><button onclick="exportLog()">Xuất Excel</button></div><div id="hist">${history(db.log)}</div>`,
 ()=>{const L=Object.values(db.lots).filter(x=>x.qty>0),done=Object.keys(db.kk).length;
@@ -311,18 +300,18 @@ function openCalc(first=''){
 document.addEventListener('click',e=>{if(e.target.closest('#kqty,[data-calc]'))openCalc()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='kqty'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();openCalc()}else if(/^[0-9,.(]$/.test(e.key)){e.preventDefault();openCalc(e.key)}});
-const catalogRows=()=>{const g={};lots().forEach(x=>{const k=[x.name,x.model||'',nvlOf(x),x.unit].join('\u0001');const r=g[k]=g[k]||[x.name,x.model||'',nvlOf(x),x.unit,0,0];r[4]++;r[5]=round(r[5]+x.qty)});return Object.values(g)};
+const catalogRows=()=>{const g={};lots().forEach(x=>{const k=[x.name,nvlOf(x),x.unit].join('\u0001');const r=g[k]=g[k]||[x.name,nvlOf(x),x.unit,0,0];r[3]++;r[4]=round(r[4]+x.qty)});return Object.values(g)};
 function nvlSelect(){const vs=[...new Set(lots().map(nvlOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})),o=(v,t)=>`<option value="${esc(v)}" ${v===SN?'selected':''}>${esc(t)}</option>`;
   return `<select id="sn" aria-label="Lọc theo Mã NVL" onchange="stockFilter()">${o('','Tất cả Mã NVL')}${o(':has','Đã có Mã NVL')}${o(':none','Chưa có Mã NVL')}${vs.map(v=>o('v:'+v,'NVL: '+v)).join('')}</select>`}
 const nvlMatch=x=>!SN||(SN===':has'?!!nvlOf(x):SN===':none'?!nvlOf(x):SN.startsWith('v:')?nvlOf(x)===SN.slice(2):true);
-const stockRows=()=>{const q=SQ.trim().toLowerCase();return allLots().filter(x=>(SD||!x.deleted)&&nvlMatch(x)&&(!q||[x.code,x.name,x.model,nvlOf(x),x.unit,x.loc,x.dept].join(' ').toLowerCase().includes(q)))};
+const stockRows=()=>{const q=SQ.trim().toLowerCase();return allLots().filter(x=>(SD||!x.deleted)&&nvlMatch(x)&&(!q||[x.code,x.name,nvlOf(x),x.unit,x.loc,x.dept].join(' ').toLowerCase().includes(q)))};
 function stockTable(){
   const rows=stockRows(),del=canDelete(),ed=canEdit();
   setTimeout(()=>{const c=$('scount');if(c)c.textContent=`${rows.length} tem`});
-  return table(['<input type="checkbox" onclick="pickAll(this.checked)" aria-label="Chọn tất cả">','Mã QR','Tên CCDC','Model','Mã NVL','ĐVT','Tồn','Vị trí','Thao tác'],rows.map(x=>{
+  return table(['<input type="checkbox" onclick="pickAll(this.checked)" aria-label="Chọn tất cả">','Mã QR','Tên CCDC','Mã NVL','ĐVT','Tồn','Vị trí','Thao tác'],rows.map(x=>{
     const ok=printable(x);
     return [`<input type="checkbox" class="pick" value="${esc(x.code)}" ${picked.has(x.code)?'checked':''} ${ok?'':'disabled'}>`,
-      esc(x.code)+(x.deleted?' <span class="badge off">Đã xóa</span>':''),esc(x.name),esc(x.model||''),nvlOf(x)?esc(nvlOf(x)):'<span class="nil">—</span>',esc(x.unit),fmtQty(x.qty),esc(x.loc),
+      esc(x.code)+(x.deleted?' <span class="badge off">Đã xóa</span>':''),esc(x.name),nvlOf(x)?esc(nvlOf(x)):'<span class="nil">—</span>',esc(x.unit),fmtQty(x.qty),esc(x.loc),
       `<div class="rowacts"><button class="sm" data-act="prev" data-c="${esc(x.code)}" ${ok?'':'disabled'}>Xem tem</button>${ed&&!x.deleted?`<button class="sm" data-act="edit" data-c="${esc(x.code)}">Sửa</button>`:''}${del&&!x.deleted?`<button class="sm bad" data-act="del" data-c="${esc(x.code)}">Xóa</button>`:''}</div>`]}))}
 function stockFilter(){SQ=$('sq').value;SN=$('sn').value;SD=$('sd').checked;pages={};$('stk').innerHTML=stockTable();paginate()}
 function clearStockFilter(){SQ=SN='';SD=false;render()}
@@ -382,12 +371,12 @@ function paginate(){
     prev.onclick=()=>{pages[key]=at-1;paginate()};next.onclick=()=>{pages[key]=at+1;paginate()};w.after(bar);
   });
 }
-const parse=t=>{const [c,q]=String(t).split('|');return {code:c.trim().toUpperCase(),q}};
+const parse=t=>{const [c,q]=String(t).split('|');let code=c.trim().toUpperCase();if(!db.lots[code]&&db.lots['CCDC-'+code])code='CCDC-'+code;return {code,q}};
 function pick(text){
   const {code,q}=parse(text),x=db.lots[code];sel=x?code:'';
   if(!x){$('info').textContent='Không tìm thấy mã này.';return}
   const [c,label]=x.deleted?['off','Đã xóa']:x.out?['out','Đã xuất']:x.qty>0?['in','Trong kho']:['off','Hết hiệu lực'];
-  const f=[['Model',x.model||'—'],['Mã NVL',nvlOf(x)||'Chưa có'],[x.out?'Còn có thể trả':'Tồn kho',`${fmtQty(x.out?x.out.left:x.qty)} ${x.unit}`],['Vị trí',x.out?x.out.loc:x.loc],['Bộ phận',x.dept||'Chưa gán'],...(q?[['SL trên tem',Number.isFinite(+q)?fmtQty(+q):q]]:[])];
+  const f=[['Mã NVL',nvlOf(x)||'Chưa có'],[x.out?'Còn có thể trả':'Tồn kho',`${fmtQty(x.out?x.out.left:x.qty)} ${x.unit}`],['Vị trí',x.out?x.out.loc:x.loc],['Bộ phận',x.dept||'Chưa gán'],...(q?[['SL trên tem',Number.isFinite(+q)?fmtQty(+q):q]]:[])];
   const h=db.log.filter(l=>l.code===code).slice(-3).reverse();
   $('info').innerHTML=`<span class="badge ${c}">${label}</span><h3 class="name">${esc(x.name)}</h3><small>${esc(code)}</small><dl>${f.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${c==='off'?'<p>Hãy gỡ tem này.</p>':''}${h.map(l=>`<div class="ev"><b>${esc(l.type)}</b> ${esc(fmtQty(l.qty))}<small>${esc(l.t)}, ${esc(l.u)}</small></div>`).join('')}`;
 }
@@ -476,10 +465,10 @@ async function splitTag(){
 }
 async function addLot(){
   if(!ready())return;
-  const name=clean(val('name')),unit=clean(val('unit')),q=+val('qty'),loc=clean(val('loc')),model=clean(val('model')),nvl=clean(val('nvl'));
+  const name=clean(val('name')),unit=clean(val('unit')),q=+val('qty'),loc=clean(val('loc')),nvl=clean(val('nvl'));
   if(!name||!unit||!loc||!(q>0))return alert('Nhập đủ tên, ĐVT, vị trí và số lượng lớn hơn 0');
-  if(model.length>80||nvl.length>60)return alert('Model tối đa 80 ký tự, Mã NVL tối đa 60 ký tự');
-  const code=newCode(),lot={code,name,unit,qty:q,loc};if(model)lot.model=model;if(nvl)lot.nvl=nvl;
+  if(nvl.length>60)return alert('Mã NVL tối đa 60 ký tự');
+  const code=newCode(),lot={code,name,unit,qty:q,loc};if(nvl)lot.nvl=nvl;
   db.lots[code]=lot;log('Nhập',code,q,0,q,'','',loc);
   if(await save()){lastMade=code;render();return code}
 }
@@ -496,8 +485,8 @@ async function importFile(f){
     if(seen.has(code))return fail('trùng mã hoặc trùng lô trong file');
     seen.add(code);
     if(db.log.some(l=>l.code===code&&l.type!=='Tồn đầu kỳ'))return fail(code+' đã có giao dịch, không ghi đè tồn');
-    const old=db.lots[code],t=k=>clean(txt[i]?.[k]),model=t('Model'),nvl=t('Mã NVL');old?updated++:added++;
-    db.lots[code]={...old,code,name,unit,qty:q,loc};if(model)db.lots[code].model=model;if(nvl)db.lots[code].nvl=nvl;log('Tồn đầu kỳ',code,q,old?.qty||0,q,'','',loc);
+    const old=db.lots[code],t=k=>clean(txt[i]?.[k]),nvl=t('Mã NVL');old?updated++:added++;
+    db.lots[code]={...old,code,name,unit,qty:q,loc};if(nvl)db.lots[code].nvl=nvl;log('Tồn đầu kỳ',code,q,old?.qty||0,q,'','',loc);
   });
   const before=ref?snap:localStorage.getItem('ccdc_v2');
   const cancel=()=>{db=before?JSON.parse(before):{lots:{},log:[],kk:{}};$('result').innerHTML='CHƯA nhập dữ liệu nào.<br>'+errors.map(esc).join('<br>')};
@@ -623,7 +612,7 @@ async function restore(f){
   backup(db);d.ver=db.ver;db=d;db.kk=d.kk||{};await save(true);render();
 }
 $('q').onkeydown=e=>{if(e.key!=='Enter'||(ref===null&&firebaseConfig.apiKey))return;const q=val('q');
-  if(db.lots[parse(q).code]){tab=1;render();pick(q)}else if(q&&allLots().some(x=>[x.name,x.model,nvlOf(x)].join(' ').toLowerCase().includes(q.toLowerCase()))){tab=2;SQ=q;SN='';render()}else{tab=5;render();$('lf').value=q;filterLog()}};
+  if(db.lots[parse(q).code]){tab=1;render();pick(q)}else if(q&&allLots().some(x=>[x.name,nvlOf(x)].join(' ').toLowerCase().includes(q.toLowerCase()))){tab=2;SQ=q;SN='';render()}else{tab=5;render();$('lf').value=q;filterLog()}};
 setInterval(()=>$('clock').textContent=new Date().toLocaleString('vi-VN'),1000);
 
 const ICONS=['layout-dashboard','qr-code','package','list','upload','history','clipboard-check','arrow-left-right','users'],i0=()=>tab;

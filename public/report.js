@@ -15,8 +15,8 @@ const nxtVN=iso=>iso?iso.split('-').reverse().join('/'):'';
 function nxtEvents(){
   const info={},cur={},ev=[],bad={noDate:0,dec3:0};
   db.log.forEach(l=>{if(l.x&&!info[l.code])info[l.code]=l.x});
-  const itemOf=code=>{const x=db.lots[code]||info[code]||{};return {name:x.name||'(không rõ tên)',model:x.model||'',nvl:x.nvl!=null?String(x.nvl):'',unit:x.unit||''}};
-  const keyOf=it=>[it.name,it.model,it.nvl,it.unit].join('\u241F');
+  const itemOf=code=>{const x=db.lots[code]||info[code]||{};return {name:x.name||'(không rõ tên)',nvl:x.nvl!=null?String(x.nvl):'',unit:x.unit||''}};
+  const keyOf=it=>[it.name,it.nvl,it.unit].join('\u241F');
   const khoNow=code=>{const lot=db.lots[code];return cur[code]??(lot&&cur[lot.parent])??lot?.loc??''};
   db.log.forEach((l,i)=>{
     const date=nxtISO(l.t),it=itemOf(l.code),k=keyOf(it),q=+l.qty||0;
@@ -52,16 +52,16 @@ function nxtCompute(){
     else if(!to||e.date<=to){if(d>0)it.in+=d;else it.out+=-d;it.ev.push(e)}
   });
   let list=Object.values(items).map(it=>({...it,close:it.open+it.in-it.out}));
-  if(q)list=list.filter(it=>[it.name,it.model,it.nvl,...it.codes].join(' ').toLowerCase().includes(q));
+  if(q)list=list.filter(it=>[it.name,it.nvl,...it.codes].join(' ').toLowerCase().includes(q));
   if(!NXT.zero)list=list.filter(it=>it.open||it.in||it.out||it.close);
-  list.sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true})||a.model.localeCompare(b.model,'vi')||a.nvl.localeCompare(b.nvl,'vi',{numeric:true})||a.unit.localeCompare(b.unit,'vi'));
-  // nhóm cây: Mặt hàng (tên) > Model / Mã NVL. Tổng nhóm cộng riêng từng ĐVT.
+  list.sort((a,b)=>a.name.localeCompare(b.name,'vi',{numeric:true})||a.nvl.localeCompare(b.nvl,'vi',{numeric:true})||a.unit.localeCompare(b.unit,'vi'));
+  // nhóm cây: Mặt hàng (tên) > Mã NVL. Tổng nhóm cộng riêng từng ĐVT.
   const groups=[];
   list.forEach(it=>{let g=groups.find(x=>x.name===it.name);if(!g)groups.push(g={name:it.name,items:[]});g.items.push(it)});
   groups.forEach(g=>{g.id=g.name;g.units={};g.items.forEach(it=>{const u=g.units[it.unit]=g.units[it.unit]||{open:0,in:0,out:0,close:0};['open','in','out','close'].forEach(f=>u[f]+=it[f])})});
   return {groups,list,khos,bad};
 }
-const nxtItemName=it=>it.name+(it.model?' – '+it.model:'');
+const nxtItemName=it=>it.name;
 const nxtMa=it=>it.nvl||'—';
 
 function nxtRows(){
@@ -94,7 +94,7 @@ function nxtView(){
   const kopt=['',...khos].map(k=>`<option value="${esc(k)}" ${k===NXT.kho?'selected':''}>${k?esc(k):'Tất cả kho'}</option>`).join('');
   return `<div class="box"><h3>Tổng hợp Nhập - Xuất - Tồn</h3>
   <div class="row filt nxt-f"><label>Từ ngày<input type="date" id="nf" value="${NXT.from}" onchange="nxtFilter()"></label><label>Đến ngày<input type="date" id="nt" value="${NXT.to}" onchange="nxtFilter()"></label>
-  <label>Kho<select id="nk" onchange="nxtFilter()">${kopt}</select></label><label class="grow">Vật tư / mã<input id="nq" type="search" placeholder="Tên, Model, Mã NVL, mã QR" value="${esc(NXT.q)}" oninput="nxtFilter()"></label></div>
+  <label>Kho<select id="nk" onchange="nxtFilter()">${kopt}</select></label><label class="grow">Vật tư / mã<input id="nq" type="search" placeholder="Tên, Mã NVL, mã QR" value="${esc(NXT.q)}" oninput="nxtFilter()"></label></div>
   <div class="row"><button onclick="nxtAll(true)">Mở tất cả</button><button onclick="nxtAll(false)">Đóng tất cả</button><label class="chk1"><input type="checkbox" id="nz" ${NXT.zero?'checked':''} onchange="nxtFilter()"> Hiện cả dòng bằng 0</label><button onclick="nxtClear()">Xóa lọc</button><button class="go" onclick="nxtExport()">Xuất Excel</button></div>
   <small class="mute">Tồn đầu kỳ = tổng nhập − tổng xuất trước “Từ ngày”. Tồn cuối kỳ = Tồn đầu + Nhập − Xuất. Bấm một nhóm để mở/đóng, bấm một vật tư để xem sổ chi tiết.</small></div><div id="nxtbody">${nxtTable()}</div>`;
 }

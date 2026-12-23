@@ -3,13 +3,13 @@
 // Dùng các biến toàn cục của index.html: db, ref, role, me, esc, $, val, ready, ask, save, log, refresh,
 // render, toast, allLots, lots, nvlOf, picked, openMode, round.
 
-const LBL_KEY='ccdc_label_v3',LBL_OLD='ccdc_label_v2';
-const RG=3,PER_ROW=2; // in tem nhiệt: 2 tem giống nhau mỗi hàng, khe 3 mm
+const LBL_KEY='ccdc_label_v4',LBL_OLD='ccdc_label_v3';
+const RG=3; // khe 3 mm giữa 2 tem trên cuộn
 const SIZES={'50x30':[50,30],'60x40':[60,40],'70x50':[70,50],'100x50':[100,50],'100x70':[100,70],'100x100':[100,100]};
-const LB0={tpl:'premium',mode:'thermal',paper:'portrait',size:'50x30',w:50,h:30,gap:2,pad:1.5,margin:8,qr:23,fs:2.6,fw:700,copies:1,border:1,qty:1,loc:0,sys:1};
+const LB0={mode:'thermal',paper:'portrait',size:'50x30',w:50,h:30,per:2,gap:2,pad:1,margin:8,qr:22,fs:2.5,fw:700,copies:1,border:1,qty:1,loc:1};
 // Lần đầu sau khi cập nhật: giữ tùy chọn cũ nhưng đưa về tem nhiệt 50 x 30 mm
 const LB=(()=>{try{const cur=localStorage.getItem(LBL_KEY);if(cur)return {...LB0,...JSON.parse(cur)};
-  const {mode,size,w,h,qr,fs,pad,...keep}=JSON.parse(localStorage.getItem(LBL_OLD)||'{}');return {...LB0,...keep}}catch(e){return {...LB0}}})();
+  const {mode,size,w,h,qr,fs,pad,tpl,sys,loc,...keep}=JSON.parse(localStorage.getItem(LBL_OLD)||'{}');return {...LB0,...keep}}catch(e){return {...LB0}}})();
 const lbSave=()=>{try{localStorage.setItem(LBL_KEY,JSON.stringify(LB))}catch(e){}};
 const lbNum=(v,d,min,max)=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?Math.min(max,Math.max(min,v)):d};
 const MM=96/25.4;
@@ -21,9 +21,8 @@ const printable=x=>!!x&&!x.deleted&&x.qty>0;
 
 // Tự tính cỡ QR và chữ theo khổ tem
 function lbAuto(){
-  const qrMax=LB.h-1.3-2*LB.pad-2.6;
-  LB.qr=Math.max(8,Math.floor(Math.min(qrMax,LB.w*.46)*2)/2);
-  LB.fs=+Math.min(4.2,Math.max(2,LB.h/11.5)).toFixed(1);
+  LB.qr=Math.max(8,Math.floor(Math.min(LB.h-2*LB.pad-3.1,LB.w*.45)*2)/2);
+  LB.fs=+Math.min(4.5,Math.max(1.8,LB.h/12)).toFixed(1);
 }
 
 // ---------- QR (vector, không bao giờ bị kéo méo) ----------
@@ -40,34 +39,32 @@ function qrSvg(text){
 const qrPayload=x=>`${x.code}|${x.qty}|${x.unit}`;
 
 // ---------- Tem ----------
+const shortCode=c=>String(c).replace(/^CCDC-/i,''); // chỉ rút gọn phần hiển thị, QR giữ mã đầy đủ
 function labelHTML(x,o){
-  const nil='<i class="nil">—</i>',model=x.model||'',nvl=nvlOf(x);
-  const kv=(k,v)=>`<div class="tm-kv"><span>${k}</span><b>${v===''?nil:esc(v)}</b></div>`;
-  const cfs=Math.min(o.fs*.85,o.qr/(x.code.length*.62)).toFixed(2);
-  return `<div class="tm tm-${o.tpl==='classic'?'classic':'premium'}${o.border?' bd':''}" data-code="${esc(x.code)}">`+
-   `<div class="tm-box"><div class="tm-l"><div class="tm-hd">TEM CCDC</div><div class="tm-nm">${esc(x.name)}</div>`+
-   `<div class="tm-ft">${kv('Model',model)}${kv('Mã NVL',nvl)}${o.qty?kv('SL',fmtQty(x.qty)+' '+(x.unit||'')):''}${o.loc?kv('Vị trí',x.loc||''):''}`+
-   `${o.sys?'<div class="tm-sys">AOMAGA CCDC ENTERPRISE</div>':''}</div></div>`+
-   `<div class="tm-r">${qrSvg(qrPayload(x))}<div class="tm-cd" style="font-size:${cfs}mm">${esc(x.code)}</div></div></div></div>`;
+  const nvl=nvlOf(x),cd=shortCode(x.code);
+  const cell=(t,c='')=>`<div class="tm-c${c}"><span>${t}</span></div>`;
+  const cfs=Math.min(o.fs*.95,o.qr/(cd.length*.62)).toFixed(2);
+  return `<div class="tm${o.border?' bd':''}" data-code="${esc(x.code)}"><div class="tm-box"><div class="tm-l">`+
+   cell('TEM CCDC',' tm-hd')+cell(esc(x.name),' tm-nm')+cell('Mã NVL: '+esc(nvl||'—'))+
+   (o.qty?cell(esc(fmtQty(x.qty)+' '+(x.unit||''))):'')+(o.loc?cell('Vị trí: '+esc(x.loc||'—')):'')+
+   `</div><div class="tm-r">${qrSvg(qrPayload(x))}<div class="tm-cd" style="font-size:${cfs}mm">${esc(cd)}</div></div></div></div>`;
 }
-// Co chữ cho vừa tem, không cắt nội dung. Trả về danh sách mã tem không thể vừa.
+// Co chữ từng ô cho vừa. Trả về danh sách mã tem không thể vừa.
 function fitLabels(root){
   const bad=[];
   root.querySelectorAll('.tm').forEach(t=>{
-    const l=t.querySelector('.tm-l'),sys=t.querySelector('.tm-sys'),full=l.clientHeight,SL=2;l.style.height=(full-SL)+'px';
-    const over=()=>l.scrollHeight>l.clientHeight+.5||l.scrollWidth>l.clientWidth+.5;
-    let k=1,sk=1;t.style.setProperty('--k',1);t.style.setProperty('--sk',1);
-    if(sys){while(sys.scrollWidth>sys.clientWidth+.5&&sk>.55){sk=+(sk-.05).toFixed(2);t.style.setProperty('--sk',sk)}
-      if(sys.scrollWidth>sys.clientWidth+.5)sys.style.display='none'}
-    while(over()&&k>.4){k=+(k-.03).toFixed(2);t.style.setProperty('--k',k)}
-    if(over()&&sys&&sys.style.display!=='none'){sys.style.display='none';k=1;t.style.setProperty('--k',1);while(over()&&k>.4){k=+(k-.03).toFixed(2);t.style.setProperty('--k',k)}}
-    if(over())bad.push(t.dataset.code);l.style.height='';t.dataset.k=k;
+    t.querySelectorAll('.tm-c').forEach(c=>{
+      const s=c.firstElementChild,over=()=>s.offsetHeight>c.clientHeight+.5||s.scrollWidth>s.clientWidth+.5;
+      let k=1;c.style.setProperty('--k',1);
+      while(over()&&k>.45){k=+(k-.05).toFixed(2);c.style.setProperty('--k',k)}
+      if(over())bad.push(t.dataset.code);
+    });
   });
   return bad;
 }
 function lbGeom(o){
   const a4=o.mode==='a4',land=o.paper==='landscape',pw=a4?(land?297:210):o.w,ph=a4?(land?210:297):o.h;
-  if(!a4)return {a4,pw:PER_ROW*o.w+(PER_ROW-1)*RG,ph,cols:PER_ROW,rows:1,per:PER_ROW,ok:true};
+  if(!a4)return {a4,pw:o.per*o.w+(o.per-1)*RG,ph,cols:+o.per,rows:1,per:+o.per,ok:true};
   const uw=pw-2*o.margin,uh=ph-2*o.margin-.8,cols=Math.floor((uw+o.gap)/(o.w+o.gap)),rows=Math.floor((uh+o.gap)/(o.h+o.gap));
   return {a4,pw,ph,uw,uh,cols:Math.max(1,cols),rows:Math.max(1,rows),per:Math.max(1,cols)*Math.max(1,rows),ok:cols>=1&&rows>=1};
 }
@@ -76,7 +73,7 @@ const rootVars=(o,g)=>`--w:${o.w}mm;--h:${o.h}mm;--m:${o.pad}mm;--qr:${o.qr}mm;-
 function printHTML(list,o){
   const g=lbGeom(o);let body;
   // Tem nhiệt: mỗi phần tử của list là 1 hàng riêng, lặp lại cùng một tem trái - phải
-  const items=list.map(x=>g.a4?`<div class="pg">${labelHTML(x,o)}</div>`:`<div class="pg duo">${labelHTML(x,o).repeat(PER_ROW)}</div>`);
+  const items=list.map(x=>g.a4?`<div class="pg">${labelHTML(x,o)}</div>`:`<div class="pg duo">${labelHTML(x,o).repeat(+o.per)}</div>`);
   if(!g.a4)body=items.join('');
   else{body='';for(let i=0;i<items.length;i+=g.per)body+=`<div class="pp"><div class="sheet">${items.slice(i,i+g.per).join('')}</div></div>`}
   return `<div class="lbroot" style="${rootVars(o,g)}">${body}</div>`;
@@ -110,22 +107,20 @@ function psShell(){
   return `<div class="ps-w"><aside class="ps-ctl">
   <div class="ps-h"><h3>In tem QR</h3><button data-p="close" aria-label="Đóng">✕</button></div>
   ${dr?'<p class="ps-note">Bản xem trước <b>trước khi tạo lô</b>. QR là mã thật sẽ được cấp khi bấm “Tạo lô &amp; in tem”.</p>':''}
-  <section><h4><i>1</i> Chọn mẫu tem</h4><div class="tpls">
-   <label class="tpl"><input type="radio" name="tpl" value="premium"><span><b>AOMAGA Premium</b><small>Chữ trái, QR lớn bên phải</small></span></label>
-   <label class="tpl"><input type="radio" name="tpl" value="classic"><span><b>Kẻ ô cổ điển</b><small>Giống tem bảng hiện hành</small></span></label></div></section>
-  <section><h4><i>2</i> Chọn khổ tem</h4>
-   <div class="g2"><label>Loại máy in<select data-k="mode"><option value="thermal">Máy in tem nhiệt (2 tem giống nhau / hàng)</option><option value="a4">Máy in thường (xếp lưới trên A4)</option></select></label>
+  <section><h4><i>1</i> Chọn khổ tem</h4>
+   <div class="g2"><label>Loại máy in<select data-k="mode"><option value="thermal">Máy in tem nhiệt</option><option value="a4">Máy in thường (xếp lưới trên A4)</option></select></label>
    <label>Khổ tem<select data-k="size">${Object.keys(SIZES).map(k=>`<option value="${k}">${k.replace('x',' × ')} mm</option>`).join('')}<option value="custom">Tùy chỉnh</option></select></label>
+   <label>Cuộn tem nhiệt<select data-k="per"><option value="2">2 tem / hàng (rộng 103 mm)</option><option value="1">1 tem / hàng</option></select></label>
    <label data-only="a4">Giấy A4<select data-k="paper"><option value="portrait">Dọc</option><option value="landscape">Ngang</option></select></label></div></section>
-  <section><h4><i>3</i> Chọn tem &amp; số lượng</h4>
+  <section><h4><i>2</i> Chọn tem &amp; số lượng</h4>
    <div class="ps-sel"><button data-p="all">Chọn tất cả</button><button data-p="none">Bỏ chọn tất cả</button></div>
    <div id="ps-list" class="ps-list"></div>
    <label>Số bản in mỗi mã<input type="number" data-n="copies" min="1" max="200" step="1"></label>
    <small id="ps-copy" class="mute"></small></section>
-  <section><h4><i>4</i> Tùy chỉnh</h4><div class="g2">
+  <section><h4><i>3</i> Tùy chỉnh</h4><div class="g2">
    ${NUMF.filter(f=>f[0]!=='copies').map(f=>`<label data-only="${f[0]==='gap'||f[0]==='margin'?'a4':''}">${f[1]}<input type="number" data-n="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}"></label>`).join('')}
    <label>Độ đậm chữ<select data-k="fw"><option value="400">Thường</option><option value="600">Vừa</option><option value="700">Đậm</option><option value="800">Rất đậm</option></select></label></div>
-   <div class="chk"><label><input type="checkbox" data-c="border"> Viền tem</label><label><input type="checkbox" data-c="qty"> Hiện số lượng</label><label><input type="checkbox" data-c="loc"> Hiện vị trí</label><label><input type="checkbox" data-c="sys"> Tên hệ thống AOMAGA</label></div>
+   <div class="chk"><label><input type="checkbox" data-c="border"> Viền tem</label><label><input type="checkbox" data-c="qty"> Hiện số lượng</label><label><input type="checkbox" data-c="loc"> Hiện vị trí</label></div>
    <button data-p="auto" class="sm">Tự tính cỡ QR &amp; chữ theo khổ tem</button><small class="mute" id="ps-hint"></small></section>
   </aside><div class="ps-main">
    <div class="ps-bar"><div class="seg"><button data-p="v1">Từng tem</button><button data-p="vall">Trang in</button></div>
@@ -141,7 +136,6 @@ function psShell(){
 // đưa giá trị cài đặt lên các ô điều khiển
 function psSync(){
   const d=$('ps');if(!d)return;
-  d.querySelectorAll('[name=tpl]').forEach(r=>r.checked=r.value===LB.tpl);
   d.querySelectorAll('select[data-k]').forEach(s=>s.value=String(LB[s.dataset.k]));
   d.querySelectorAll('input[data-n]').forEach(i=>{if(document.activeElement!==i)i.value=LB[i.dataset.n]});
   d.querySelectorAll('input[data-c]').forEach(c=>c.checked=!!LB[c.dataset.c]);
@@ -156,9 +150,8 @@ function psInput(e){
 }
 function psChange(e){
   const t=e.target;
-  if(t.name==='tpl'){LB.tpl=t.value}
-  else if(t.dataset.k){
-    LB[t.dataset.k]=['fw'].includes(t.dataset.k)?+t.value:t.value;
+  if(t.dataset.k){
+    LB[t.dataset.k]=['fw','per'].includes(t.dataset.k)?+t.value:t.value;
     if(t.dataset.k==='size'&&SIZES[t.value]){[LB.w,LB.h]=SIZES[t.value];lbAuto()}
   }else if(t.dataset.c){LB[t.dataset.c]=t.checked?1:0}
   else if(t.dataset.n){const f=NUMF.find(f=>f[0]===t.dataset.n);t.value=LB[f[0]]=lbNum(t.value,LB[f[0]],f[2],f[3])}
@@ -191,7 +184,7 @@ function psExpanded(){
 }
 function psZoom(){
   if(PS.zoom)return PS.zoom;
-  const st=$('ps-stage'),g=lbGeom(LB),w=(!g.a4?g.pw:PS.view==='all'?g.pw:2*LB.w+RG)*MM,avail=Math.max(120,(st?.clientWidth||600)-44);
+  const st=$('ps-stage'),g=lbGeom(LB),w=(!g.a4?g.pw:PS.view==='all'?g.pw:LB.per*LB.w+(LB.per-1)*RG)*MM,avail=Math.max(120,(st?.clientWidth||600)-44);
   return +Math.min(6,Math.max(.5,avail/w)).toFixed(3);
 }
 function psRender(zoomOnly){
@@ -201,7 +194,7 @@ function psRender(zoomOnly){
   if(!zoomOnly){
     // danh sách tem
     $('ps-list').innerHTML=PS.codes.map((c,i)=>{const x=psLot(c);if(!x)return '';
-      return `<div class="pr${i===PS.cur?' cur':''}" data-i="${i}"><input type="checkbox" data-pc="${esc(c)}" ${PS.sel.has(c)?'checked':''} aria-label="Chọn tem ${esc(c)}"><div><b>${esc(x.name)}</b><small>${esc(c)} · ${esc(x.model||'chưa có Model')} · ${nvlOf(x)?esc(nvlOf(x)):'<u>chưa có Mã NVL</u>'}</small></div>${PS.draft?'':`<button class="sm" data-p="rowedit" data-c="${esc(c)}">Sửa</button>`}</div>`}).join('');
+      return `<div class="pr${i===PS.cur?' cur':''}" data-i="${i}"><input type="checkbox" data-pc="${esc(c)}" ${PS.sel.has(c)?'checked':''} aria-label="Chọn tem ${esc(c)}"><div><b>${esc(x.name)}</b><small>${esc(c)} · ${nvlOf(x)?esc(nvlOf(x)):'<u>chưa có Mã NVL</u>'}</small></div>${PS.draft?'':`<button class="sm" data-p="rowedit" data-c="${esc(c)}">Sửa</button>`}</div>`}).join('');
     const list=psExpanded(),g=lbGeom(LB),cur=psLot(PS.codes[PS.cur]);
     lbPageStyle(LB);
     let html;
@@ -217,10 +210,10 @@ function psRender(zoomOnly){
     if(g.a4&&(LB.w>g.uw||LB.h>g.uh))w.push('Tem lớn hơn vùng in của trang A4.');
     const noN=PS.codes.filter(c=>PS.sel.has(c)&&psLot(c)&&!nvlOf(psLot(c))).length;
     if(noN)w.push(`${noN} tem được chọn chưa có Mã NVL (tem sẽ in dấu “—”). Bấm “Sửa” để bổ sung.`);
-    if(LB.copies>1)w.push(g.a4?`Mỗi tem sẽ in ${LB.copies} bản giống hệt nhau (cùng một mã QR).`:`Mỗi mã sẽ in ${LB.copies} hàng = ${LB.copies*PER_ROW} tem giống hệt nhau (cùng một mã QR).`);
+    if(LB.copies>1)w.push(g.a4?`Mỗi tem sẽ in ${LB.copies} bản giống hệt nhau (cùng một mã QR).`:`Mỗi mã sẽ in ${LB.copies} hàng = ${LB.copies*LB.per} tem giống hệt nhau (cùng một mã QR).`);
     $('ps-warn').innerHTML=w.map(t=>`<div>⚠ ${esc(t)}</div>`).join('');
     $('ps-warn').style.display=w.length?'':'none';
-    const n=list.length,pages=g.a4?Math.ceil(n/g.per):n,total=g.a4?n:n*PER_ROW;
+    const n=list.length,pages=g.a4?Math.ceil(n/g.per):n,total=g.a4?n:n*LB.per;
     $('ps-sum').textContent=n?`${PS.codes.filter(c=>PS.sel.has(c)).length} tem × ${Math.max(1,Math.round(LB.copies))} bản = ${total} nhãn, ${pages} trang${g.a4?` (${g.cols}×${g.rows} tem/trang)`:''}`:'Chưa chọn tem nào';
     const pb=$('ps-print');if(pb){pb.disabled=!n||!!bad.length&&false;pb.textContent=`In ${total} tem`}
     $('ps-pos').textContent=PS.view==='one'?`Tem ${PS.cur+1}/${PS.codes.length}`:`${total} nhãn`;
@@ -259,8 +252,8 @@ async function psCreate(){
 function previewNew(){
   const name=clean(val('name')),unit=clean(val('unit')),q=+val('qty');
   if(!name||!unit||!(q>0))return alert('Nhập tên, ĐVT và số lượng lớn hơn 0 để xem trước tem');
-  const x={code:newCode(),name,unit,qty:q,loc:clean(val('loc'))},m=clean(val('model')),n=clean(val('nvl'));
-  if(m)x.model=m;if(n)x.nvl=n;openStudio([],x);
+  const x={code:newCode(),name,unit,qty:q,loc:clean(val('loc'))},n=clean(val('nvl'));
+  if(n)x.nvl=n;openStudio([],x);
 }
 function previewSel(){sel?openStudio([sel]):alert('Hãy quét tem trước')}
 function editSel(){sel?openEdit(sel):alert('Hãy quét tem trước')}
@@ -271,7 +264,7 @@ function dlg(html){
   const d=document.createElement('dialog');d.className='dlg';d.innerHTML=html;
   d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d;
 }
-const FIELD_LABEL={name:'Tên',unit:'ĐVT',model:'Model',nvl:'Mã NVL',loc:'Vị trí',dept:'Bộ phận'};
+const FIELD_LABEL={name:'Tên',unit:'ĐVT',nvl:'Mã NVL',loc:'Vị trí',dept:'Bộ phận'};
 const diffText=(keys,from,to)=>keys.map(k=>`${FIELD_LABEL[k]}: ${from[k]||'(trống)'} → ${to[k]||'(trống)'}`).join('; ');
 
 // ---------- SỬA ----------
@@ -279,13 +272,13 @@ function openEdit(code){
   const x=db.lots[code];
   if(!x||x.deleted)return alert('Tem không tồn tại hoặc đã bị xóa');
   if(!canEdit())return alert('Tài khoản chỉ có quyền xem');
-  const get=l=>({name:l.name||'',unit:l.unit||'',model:l.model||'',nvl:nvlOf(l),loc:l.loc||'',dept:l.dept||''});
+  const get=l=>({name:l.name||'',unit:l.unit||'',nvl:nvlOf(l),loc:l.loc||'',dept:l.dept||''});
   const orig=get(x),famN=lots().filter(l=>l.code!==code&&l.name===orig.name&&l.unit===orig.unit).length;
   const inp=(k,label,extra='')=>`<label>${label}<input id="ed-${k}" value="${esc(orig[k])}" autocomplete="off" ${extra}></label>`;
   const d=dlg(`<h3>Sửa thông tin tem</h3><p class="mute">Mã QR: <b>${esc(code)}</b> (không thay đổi)</p>
-   <div class="form">${inp('name','Tên CCDC','maxlength="150"')}${inp('model','Model','maxlength="80"')}${inp('nvl','Mã NVL (lưu dạng chữ, giữ số 0 đầu)','maxlength="60" inputmode="text"')}${inp('unit','ĐVT','maxlength="30"')}${inp('loc','Vị trí','maxlength="80"')}${inp('dept','Bộ phận','maxlength="80"')}</div>
+   <div class="form">${inp('name','Tên CCDC','maxlength="150"')}${inp('nvl','Mã NVL (lưu dạng chữ, giữ số 0 đầu)','maxlength="60" inputmode="text"')}${inp('unit','ĐVT','maxlength="30"')}${inp('loc','Vị trí','maxlength="80"')}${inp('dept','Bộ phận','maxlength="80"')}</div>
    <p class="mute" id="ed-note">Đổi ĐVT sẽ làm nội dung ghi kèm trong QR (mã|SL|ĐVT) thay đổi khi in lại; mã tem vẫn giữ nguyên và vẫn quét được.</p>
-   ${famN?`<label class="chk1"><input type="checkbox" id="ed-all" checked> Áp dụng Tên, ĐVT, Model, Mã NVL đã đổi cho ${famN} tem khác cùng tên &amp; ĐVT</label>`:''}
+   ${famN?`<label class="chk1"><input type="checkbox" id="ed-all" checked> Áp dụng Tên, ĐVT, Mã NVL đã đổi cho ${famN} tem khác cùng tên &amp; ĐVT</label>`:''}
    <menu><button value="">Hủy</button><button class="go" id="ed-ok">Lưu thay đổi</button></menu>`);
   d.querySelector('menu button[value=""]').onclick=()=>d.close();
   d.querySelector('#ed-ok').onclick=async()=>{
@@ -298,7 +291,7 @@ function openEdit(code){
     if(!cur||cur.deleted){d.close();return alert('Tem vừa bị xóa ở thiết bị khác. Chưa lưu gì.')}
     const now=get(cur),clash=ch.filter(k=>now[k]!==orig[k]);
     if(clash.length){d.close();return alert(`Trường ${clash.map(k=>FIELD_LABEL[k]).join(', ')} vừa được sửa ở thiết bị khác. Thay đổi của bạn CHƯA được lưu, hãy mở lại để xem giá trị mới.`)}
-    const keysAll=ch.filter(k=>['name','unit','model','nvl'].includes(k));
+    const keysAll=ch.filter(k=>['name','unit','nvl'].includes(k));
     const prop=d.querySelector('#ed-all')?.checked&&keysAll.length?lots().filter(l=>l.code!==code&&l.name===now.name&&l.unit===now.unit):[];
     if(prop.length&&!await ask(`Lưu thay đổi cho ${code} và ${prop.length} tem khác cùng tên & ĐVT?\n${diffText(keysAll,now,f)}`))return;
     const cur2=db.lots[code];if(!cur2)return;
@@ -309,7 +302,7 @@ function openEdit(code){
     if(!await save()){refresh();return}
     d.close();render();if(tab===1&&sel)pick(sel);refresh();toast('Đã lưu thay đổi');
     const reprint=[cur2,...prop].filter(printable).map(l=>l.code);
-    if(reprint.length&&ch.some(k=>['name','unit','model','nvl'].includes(k))&&!$('ps')&&confirm(`Đã lưu. Tem in trước đây đã cũ. Xem trước và in lại ${reprint.length} tem?`))openStudio(reprint);
+    if(reprint.length&&ch.some(k=>['name','unit','nvl'].includes(k))&&!$('ps')&&confirm(`Đã lưu. Tem in trước đây đã cũ. Xem trước và in lại ${reprint.length} tem?`))openStudio(reprint);
   };
   d.querySelector('#ed-name').focus();
 }
@@ -331,7 +324,7 @@ function openDelete(code){
   if(i.kk)block.push('Tem đang có số đếm trong đợt kiểm kê. Hãy chốt hoặc hoàn tất kiểm kê trước.');
   const soft=i.tx.length>0||i.kids.length>0,line=(ok,t)=>`<li class="${ok?'okl':'wl'}">${ok?'✓':'⚠'} ${t}</li>`;
   const d=dlg(`<h3>Xóa CCDC / tem</h3>
-   <div class="delbox"><div class="delq">${esc(code)}</div><div class="deln">${esc(x.name)}</div><small>Model: ${esc(x.model||'—')} · Mã NVL: ${esc(nvlOf(x)||'—')} · Tồn: ${esc(fmtQty(x.qty))} ${esc(x.unit)}</small></div>
+   <div class="delbox"><div class="delq">${esc(code)}</div><div class="deln">${esc(x.name)}</div><small>Mã NVL: ${esc(nvlOf(x)||'—')} · Tồn: ${esc(fmtQty(x.qty))} ${esc(x.unit)}</small></div>
    <ul class="chk">${line(!i.used,i.used?`Đang sử dụng: CÒN ${fmtQty(i.used)} ${esc(x.unit)} chưa trả`:'Không có hàng đang bàn giao')}
    ${line(!i.tx.length,i.tx.length?`Có ${i.tx.length} giao dịch liên quan (${Object.entries(i.kinds).map(([k,v])=>esc(k)+' '+v).join(', ')})`:'Chưa phát sinh giao dịch xuất/tách/điều chuyển')}
    ${line(!i.ret&&!i.mov,`Lịch sử trả: ${i.ret}, điều chuyển: ${i.mov}`)}
