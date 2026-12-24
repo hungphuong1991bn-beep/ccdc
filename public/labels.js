@@ -253,8 +253,9 @@ async function psPrint(){
   setTimeout(async()=>{
     // Bản cài Windows: in thẳng khổ 103 x 30 mm. Không có máy Zebra hoặc in lỗi thì mở hộp thoại in như cũ.
     if(window.ccdcPrint&&O.mode==='thermal'){
-      const r=await window.ccdcPrint.label(lbGeom(O).pw,O.h).catch(()=>null);
+      const r=await window.ccdcPrint.label(lbGeom(O).pw,O.h).catch(e=>({ok:false,reason:e.message}));
       if(r?.ok)return toast(`Đã gửi lệnh in tới ${r.name}`);
+      alert(`Không in thẳng được: ${r?.reason||'không rõ lý do'}. Đang mở hộp thoại in.`);
     }
     window.print();
   },150);
