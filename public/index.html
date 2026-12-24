@@ -10,7 +10,7 @@
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="excel.js?v=4.14.0"></script>
-<script src="labels.js?v=4.14.0-b2"></script>
+<script src="labels.js?v=4.14.0-b3"></script>
 <script src="report.js?v=4.14.0-p4"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
@@ -488,19 +488,21 @@ function nextCodes(n){const first=newCode(),pre=first.slice(0,-4),s=+first.slice
   return s<1||s+n-1>9999?null:Array.from({length:n},(_,i)=>pre+String(s+i).padStart(4,'0'))}
 let making=false;
 const lockAdd=on=>{making=on;const b=$('addbtn');if(b)b.disabled=on};
-// Tạo nhiều lô bằng MỘT lần save(): lưu được tất cả hoặc không lưu tem nào
-async function addBatch(n,base){
-  if(!confirm(`Tạo ${n} tem?\nSL mỗi tem: ${fmtQty(base.qty)} ${base.unit}\nTổng số lượng: ${fmtQty(base.qty*n)} ${base.unit}`))return;
-  const codes=nextCodes(n);if(!codes)return alert('Không đủ số thứ tự mã trong ngày. Chưa tạo tem nào.');
+// Lưu mọi lô bằng MỘT lần save(): được tất cả hoặc không lô nào. Lưu xong mới in
+async function createAndPrint(n,base){
+  if(n>1&&!confirm(`Tạo ${n} tem?\nSL mỗi tem: ${fmtQty(base.qty)} ${base.unit}\nTổng số lượng: ${fmtQty(base.qty*n)} ${base.unit}`))return;
+  const codes=n>1?nextCodes(n):[newCode()];if(!codes)return alert('Không đủ số thứ tự mã trong ngày. Chưa tạo tem nào.');
   const backup=JSON.stringify(db);
   for(const code of codes){db.lots[code]={code,...base};log('Nhập',code,base.qty,0,base.qty,'','',base.loc)}
   let ok=false,why='';
   try{ok=await save()}catch(e){db=JSON.parse(backup);why=e.message}
   if(!ok){why=why||document.querySelector('.msg span')?.textContent||'';
-    return alert(`${why} — Đã tạo 0/${n} tem. Chưa lưu các mã: ${codes[0]} đến ${codes[n-1]}.`)}
-  lastMade='';render();
-  // setTimeout: chờ hộp xem trước cũ đóng xong rồi mới mở hộp in
-  setTimeout(()=>{openStudio(codes,null,true);alert(`Đã tạo ${n}/${n} tem: ${codes[0]} đến ${codes[n-1]}`)},0);
+    return alert(`${why} — Đã tạo 0/${n} tem, không in. Chưa lưu các mã: ${codes.join(', ')}.`)}
+  lastMade=n>1?'':codes[0];render();lockAdd(true);
+  // chờ hộp xem trước cũ đóng xong
+  await new Promise(r=>setTimeout(r,0));
+  if(n>1)openStudio(codes,null,true);
+  await autoPrint(codes);
 }
 async function addLot(){
   if(making||!ready())return;
@@ -509,12 +511,8 @@ async function addLot(){
   if(nvl.length>60)return alert('Mã NVL tối đa 60 ký tự');
   const n=tagCount();if(!n)return alert('Số tem phải là số nguyên từ 1 đến 200');
   lockAdd(true);
-  try{
-    if(n>1)return await addBatch(n,{name,unit,qty:q,loc,...(nvl&&{nvl})});
-    const code=newCode(),lot={code,name,unit,qty:q,loc};if(nvl)lot.nvl=nvl;
-    db.lots[code]=lot;log('Nhập',code,q,0,q,'','',loc);
-    if(await save()){lastMade=code;render();return code}
-  }finally{lockAdd(false)}
+  try{await createAndPrint(n,{name,unit,qty:q,loc,...(nvl&&{nvl})})}
+  finally{lockAdd(false)}
 }
 async function importFile(f){
   if(!f||!ready())return;
