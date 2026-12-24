@@ -118,3 +118,6 @@ td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right
 #app.t0>h3{margin:4px 0 8px}#app.t0 .hlist{gap:6px}#app.t0 .hrow{padding:6px 14px;line-height:1.35;align-items:center;border-radius:10px}
 #app.t0 .hq>b{font-size:16px}
 }
+
+/* Lô nhiều tem: khổ in cố định 50x30, ẩn tùy chỉnh khổ và số bản */
+.ps.seq .ps-ctl section:first-of-type,.ps.seq .ps-ctl section:last-of-type,.ps.seq .ps-ctl label:has([data-n=copies]){display:none!important}

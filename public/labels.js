@@ -45,7 +45,7 @@ function labelHTML(x,o){
   const cell=(t,c='')=>`<div class="tm-c${c}"><span>${t}</span></div>`;
   const cfs=Math.min(o.fs*.95,o.qr/(cd.length*.62)).toFixed(2);
   return `<div class="tm${o.border?' bd':''}" data-code="${esc(x.code)}"><div class="tm-box"><div class="tm-l">`+
-   cell('TEM CCDC',' tm-hd')+cell(esc(x.name),' tm-nm')+cell('Mã NVL: '+esc(nvl||'—'))+
+   cell(x.tmp?'MÃ TẠM':'TEM CCDC',' tm-hd')+cell(esc(x.name),' tm-nm')+cell('Mã NVL: '+esc(nvl||'—'))+
    (o.qty?cell(esc(fmtQty(x.qty)+' '+(x.unit||''))):'')+(o.loc?cell('Vị trí: '+esc(x.loc||'—')):'')+
    `</div><div class="tm-r">${qrSvg(qrPayload(x))}<div class="tm-cd" style="font-size:${cfs}mm">${esc(cd)}</div></div></div></div>`;
 }
@@ -73,7 +73,8 @@ const rootVars=(o,g)=>`--w:${o.w}mm;--h:${o.h}mm;--m:${o.pad}mm;--qr:${o.qr}mm;-
 function printHTML(list,o){
   const g=lbGeom(o);let body;
   // Tem nhiệt: mỗi phần tử của list là 1 hàng riêng, lặp lại cùng một tem trái - phải
-  const items=list.map(x=>g.a4?`<div class="pg">${labelHTML(x,o)}</div>`:`<div class="pg duo">${labelHTML(x,o).repeat(+o.per)}</div>`);
+  // Lô nhiều tem (o.seq): mỗi hàng chứa các tem KHÁC nhau; hàng lẻ để trống ô còn lại
+  const items=o.seq?Array.from({length:Math.ceil(list.length/o.per)},(_,i)=>`<div class="pg duo">${list.slice(i*o.per,(i+1)*o.per).map(x=>labelHTML(x,o)).join('')}</div>`):list.map(x=>g.a4?`<div class="pg">${labelHTML(x,o)}</div>`:`<div class="pg duo">${labelHTML(x,o).repeat(+o.per)}</div>`);
   if(!g.a4)body=items.join('');
   else{body='';for(let i=0;i<items.length;i+=g.per)body+=`<div class="pp"><div class="sheet">${items.slice(i,i+g.per).join('')}</div></div>`}
   return `<div class="lbroot" style="${rootVars(o,g)}">${body}</div>`;
@@ -85,18 +86,21 @@ function lbPageStyle(o){
 
 // ---------- Print Studio ----------
 let PS=null;
-const psLot=c=>PS?.draft&&PS.draft.code===c?PS.draft:db.lots[c];
-function openStudio(codes,draft){
-  if(draft)PS={codes:[draft.code],sel:new Set([draft.code]),cur:0,view:'one',draft,zoom:0};
+const psLot=c=>PS?.drafts?.[c]||db.lots[c];
+// Lô nhiều tem luôn in 50 x 30 mm, 2 tem/hàng, không đụng tùy chọn đã lưu của người dùng
+const psOpt=()=>PS?.seq?{...LB,mode:'thermal',size:'50x30',w:50,h:30,per:2,pad:1,qr:22,fs:2.5,copies:1,seq:true}:LB;
+function openStudio(codes,draft,seq){
+  if(draft){const ds=[].concat(draft),cs=ds.map(x=>x.code);
+    PS={codes:cs,sel:new Set(cs),cur:0,view:seq?'all':'one',draft:ds[0],drafts:Object.fromEntries(ds.map(x=>[x.code,x])),seq,zoom:0}}
   else{
     const want=[...new Set(codes||[])],ok=want.filter(c=>printable(db.lots[c]));
     if(!want.length)return alert('Chọn ít nhất một tem còn trong kho');
     if(!ok.length)return alert('Chỉ in được tem còn trong kho (SL > 0) và chưa bị xóa');
     if(ok.length<want.length)toast(`Bỏ qua ${want.length-ok.length} tem không còn trong kho`);
-    PS={codes:ok,sel:new Set(ok),cur:0,view:'one',draft:null,zoom:0};
+    PS={codes:ok,sel:new Set(ok),cur:0,view:seq?'all':'one',draft:null,seq,zoom:0};
   }
   $('ps')?.remove();
-  const d=document.createElement('dialog');d.id='ps';d.className='ps';d.innerHTML=psShell();document.body.append(d);
+  const d=document.createElement('dialog');d.id='ps';d.className=seq?'ps seq':'ps';d.innerHTML=psShell();document.body.append(d);
   d.onclose=()=>{PS=null;d.remove()};
   d.addEventListener('click',psClick);d.addEventListener('input',psInput);d.addEventListener('change',psChange);
   d.showModal();d.scrollTop=0;psSync();psRender();d.scrollTop=0;
@@ -106,7 +110,7 @@ function psShell(){
   const dr=PS.draft;
   return `<div class="ps-w"><aside class="ps-ctl">
   <div class="ps-h"><h3>In tem QR</h3><button data-p="close" aria-label="Đóng">✕</button></div>
-  ${dr?'<p class="ps-note">Bản xem trước <b>trước khi tạo lô</b>. QR là mã thật sẽ được cấp khi bấm “Tạo lô &amp; in tem”.</p>':''}
+  ${dr?'<p class="ps-note">Bản xem trước <b>trước khi tạo lô</b>. <b>Mã trên tem là MÃ TẠM</b>, chưa lưu. Mã chính thức được cấp khi tạo lô.</p>':''}
   <section><h4><i>1</i> Chọn khổ tem</h4>
    <div class="g2"><label>Loại máy in<select data-k="mode"><option value="thermal">Máy in tem nhiệt</option><option value="a4">Máy in thường (xếp lưới trên A4)</option></select></label>
    <label>Khổ tem<select data-k="size">${Object.keys(SIZES).map(k=>`<option value="${k}">${k.replace('x',' × ')} mm</option>`).join('')}<option value="custom">Tùy chỉnh</option></select></label>
@@ -179,15 +183,18 @@ function psClick(e){
   else if(p==='rowedit')openEdit(b.dataset.c);
 }
 function psExpanded(){
-  const n=Math.max(1,Math.round(LB.copies)),out=[];
+  const O=psOpt();
+  const n=Math.max(1,Math.round(O.copies)),out=[];
   PS.codes.forEach(c=>{if(PS.sel.has(c)){const x=psLot(c);if(x)for(let i=0;i<n;i++)out.push(x)}});return out;
 }
 function psZoom(){
+  const O=psOpt();
   if(PS.zoom)return PS.zoom;
-  const st=$('ps-stage'),g=lbGeom(LB),w=(!g.a4?g.pw:PS.view==='all'?g.pw:LB.per*LB.w+(LB.per-1)*RG)*MM,avail=Math.max(120,(st?.clientWidth||600)-44);
+  const st=$('ps-stage'),g=lbGeom(O),w=(!g.a4?g.pw:PS.view==='all'?g.pw:O.per*O.w+(O.per-1)*RG)*MM,avail=Math.max(120,(st?.clientWidth||600)-44);
   return +Math.min(6,Math.max(.5,avail/w)).toFixed(3);
 }
 function psRender(zoomOnly){
+  const O=psOpt();
   const d=$('ps');if(!d||!PS)return;
   const stage=$('ps-stage');stage.classList.toggle('white',$('ps-white').checked);
   const view=$('ps-view');
@@ -195,32 +202,32 @@ function psRender(zoomOnly){
     // danh sách tem
     $('ps-list').innerHTML=PS.codes.map((c,i)=>{const x=psLot(c);if(!x)return '';
       return `<div class="pr${i===PS.cur?' cur':''}" data-i="${i}"><input type="checkbox" data-pc="${esc(c)}" ${PS.sel.has(c)?'checked':''} aria-label="Chọn tem ${esc(c)}"><div><b>${esc(x.name)}</b><small>${esc(c)} · ${nvlOf(x)?esc(nvlOf(x)):'<u>chưa có Mã NVL</u>'}</small></div>${PS.draft?'':`<button class="sm" data-p="rowedit" data-c="${esc(c)}">Sửa</button>`}</div>`}).join('');
-    const list=psExpanded(),g=lbGeom(LB),cur=psLot(PS.codes[PS.cur]);
-    lbPageStyle(LB);
+    const list=psExpanded(),g=lbGeom(O),cur=psLot(PS.codes[PS.cur]);
+    lbPageStyle(O);
     let html;
-    if(PS.view==='one')html=cur?printHTML([cur],{...LB,mode:'thermal'}):'';
-    else{const cap=60;html=printHTML(list.slice(0,cap),LB)+(list.length>cap?`<p class="mute">… còn ${list.length-cap} tem nữa (đủ khi in)</p>`:'')}
+    if(PS.view==='one')html=cur?printHTML([cur],{...O,mode:'thermal'}):'';
+    else{const cap=60;html=printHTML(list.slice(0,cap),O)+(list.length>cap?`<p class="mute">… còn ${list.length-cap} tem nữa (đủ khi in)</p>`:'')}
     view.innerHTML=html||'<p class="empty">Chưa chọn tem nào</p>';
     const bad=[...new Set(fitLabels(view))];
     // cảnh báo
-    const w=[],left=LB.w-1.3-2*LB.pad-LB.qr-1.2;
+    const w=[],left=O.w-1.3-2*O.pad-O.qr-1.2;
     if(bad.length)w.push(`Nội dung quá dài cho khổ tem (${bad.slice(0,3).join(', ')}${bad.length>3?'…':''}): hãy tăng khổ tem hoặc giảm cỡ QR/chữ.`);
     if(left<12)w.push('QR quá lớn so với khổ tem, phần chữ bên trái còn quá hẹp.');
-    if(LB.qr+1.3+2*LB.pad+2.6>LB.h)w.push('QR + mã chữ cao hơn tem, sẽ bị cắt. Giảm kích thước QR.');
-    if(g.a4&&(LB.w>g.uw||LB.h>g.uh))w.push('Tem lớn hơn vùng in của trang A4.');
+    if(O.qr+1.3+2*O.pad+2.6>O.h)w.push('QR + mã chữ cao hơn tem, sẽ bị cắt. Giảm kích thước QR.');
+    if(g.a4&&(O.w>g.uw||O.h>g.uh))w.push('Tem lớn hơn vùng in của trang A4.');
     const noN=PS.codes.filter(c=>PS.sel.has(c)&&psLot(c)&&!nvlOf(psLot(c))).length;
     if(noN)w.push(`${noN} tem được chọn chưa có Mã NVL (tem sẽ in dấu “—”). Bấm “Sửa” để bổ sung.`);
-    if(LB.copies>1)w.push(g.a4?`Mỗi tem sẽ in ${LB.copies} bản giống hệt nhau (cùng một mã QR).`:`Mỗi mã sẽ in ${LB.copies} hàng = ${LB.copies*LB.per} tem giống hệt nhau (cùng một mã QR).`);
+    if(O.copies>1)w.push(g.a4?`Mỗi tem sẽ in ${O.copies} bản giống hệt nhau (cùng một mã QR).`:`Mỗi mã sẽ in ${O.copies} hàng = ${O.copies*O.per} tem giống hệt nhau (cùng một mã QR).`);
     $('ps-warn').innerHTML=w.map(t=>`<div>⚠ ${esc(t)}</div>`).join('');
     $('ps-warn').style.display=w.length?'':'none';
-    const n=list.length,pages=g.a4?Math.ceil(n/g.per):n,total=g.a4?n:n*LB.per;
-    $('ps-sum').textContent=n?`${PS.codes.filter(c=>PS.sel.has(c)).length} tem × ${Math.max(1,Math.round(LB.copies))} bản = ${total} nhãn, ${pages} trang${g.a4?` (${g.cols}×${g.rows} tem/trang)`:''}`:'Chưa chọn tem nào';
+    const n=list.length,pages=g.a4?Math.ceil(n/g.per):n,total=g.a4?n:n*O.per;
+    $('ps-sum').textContent=n?`${PS.codes.filter(c=>PS.sel.has(c)).length} tem × ${Math.max(1,Math.round(O.copies))} bản = ${total} nhãn, ${pages} trang${g.a4?` (${g.cols}×${g.rows} tem/trang)`:''}`:'Chưa chọn tem nào';
     const pb=$('ps-print');if(pb){pb.disabled=!n||!!bad.length&&false;pb.textContent=`In ${total} tem`}
     $('ps-pos').textContent=PS.view==='one'?`Tem ${PS.cur+1}/${PS.codes.length}`:`${total} nhãn`;
     $('ps-nav').style.visibility=PS.view==='one'&&PS.codes.length>1?'visible':'hidden';
     d.querySelectorAll('[data-p=v1]').forEach(b=>b.classList.toggle('on',PS.view==='one'));d.querySelectorAll('[data-p=vall]').forEach(b=>b.classList.toggle('on',PS.view==='all'));
     $('ps-copy').textContent=`Mã QR giữ nguyên khi in lại, không tạo mã mới.`;
-    $('ps-hint').textContent=LB.mode==='thermal'?'Máy in tem nhiệt: chọn đúng khổ giấy trong hộp thoại in, tắt “Headers and footers”, đặt Margins = None, Scale = 100%.':'Máy in thường: đặt Scale = 100% (không chọn “Fit to page”).';
+    $('ps-hint').textContent=O.mode==='thermal'?'Máy in tem nhiệt: chọn đúng khổ giấy trong hộp thoại in, tắt “Headers and footers”, đặt Margins = None, Scale = 100%.':'Máy in thường: đặt Scale = 100% (không chọn “Fit to page”).';
   }
   const root=view.querySelector('.lbroot'),z=psZoom();
   if(root){root.style.transform='none';const w=root.offsetWidth,h=root.offsetHeight;root.style.transformOrigin='0 0';root.style.transform=`scale(${z})`;view.style.width=Math.ceil(w*z)+'px';view.style.height=Math.ceil(h*z)+'px'}
@@ -238,14 +245,15 @@ function psRefresh(){
 }
 // In thật: dựng lại HTML in từ cùng hàm với xem trước, co chữ rồi mới gọi hộp thoại in
 async function psPrint(){
+  const O=psOpt();
   const list=psExpanded();if(!list.length)return;
-  const box=$('print');box.innerHTML=printHTML(list,LB);lbPageStyle(LB);
+  const box=$('print');box.innerHTML=printHTML(list,O);lbPageStyle(O);
   box.classList.add('measure');const bad=[...new Set(fitLabels(box))];box.classList.remove('measure');
   if(bad.length&&!confirm(`${bad.length} tem có nội dung quá dài, đã co chữ tối đa nhưng vẫn có thể bị cắt. Vẫn in?`))return;
   setTimeout(async()=>{
     // Bản cài Windows: in thẳng khổ 103 x 30 mm. Không có máy Zebra hoặc in lỗi thì mở hộp thoại in như cũ.
-    if(window.ccdcPrint&&LB.mode==='thermal'){
-      const r=await window.ccdcPrint.label(lbGeom(LB).pw,LB.h).catch(()=>null);
+    if(window.ccdcPrint&&O.mode==='thermal'){
+      const r=await window.ccdcPrint.label(lbGeom(O).pw,O.h).catch(()=>null);
       if(r?.ok)return toast(`Đã gửi lệnh in tới ${r.name}`);
     }
     window.print();
@@ -259,8 +267,10 @@ async function psCreate(){
 function previewNew(){
   const name=clean(val('name')),unit=clean(val('unit')),q=+val('qty');
   if(!name||!unit||!(q>0))return alert('Nhập tên, ĐVT và số lượng lớn hơn 0 để xem trước tem');
-  const x={code:newCode(),name,unit,qty:q,loc:clean(val('loc'))},n=clean(val('nvl'));
-  if(n)x.nvl=n;openStudio([],x);
+  const count=tagCount();if(!count)return alert('Số tem phải là số nguyên từ 1 đến 200');
+  const codes=count>1?nextCodes(count):[newCode()];if(!codes)return alert('Không đủ số thứ tự mã trong ngày');
+  const x={name,unit,qty:q,loc:clean(val('loc')),tmp:true},n=clean(val('nvl'));
+  if(n)x.nvl=n;openStudio([],codes.map(code=>({...x,code})),count>1);
 }
 function previewSel(){sel?openStudio([sel]):alert('Hãy quét tem trước')}
 function editSel(){sel?openEdit(sel):alert('Hãy quét tem trước')}

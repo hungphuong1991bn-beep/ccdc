@@ -32,7 +32,7 @@ function check(rules,root=document){
 }
 document.addEventListener('input',e=>{if(e.target.getAttribute?.('aria-invalid')){e.target.removeAttribute('aria-invalid');e.target.closest('label')?.querySelector('.err')?.remove()}});
 const has=v=>v!=='',pos=v=>+v>0;
-const LOT=[['name',has,'Nhập tên CCDC'],['unit',has,'Nhập đơn vị tính'],['qty',pos,'Số lượng phải lớn hơn 0']];
+const LOT=[['name',has,'Nhập tên CCDC'],['unit',has,'Nhập đơn vị tính'],['qty',pos,'SL / tem phải lớn hơn 0'],['ntem',v=>/^\d+$/.test(v)&&+v>=1&&+v<=200,'Số tem: số nguyên từ 1 đến 200']];
 const addLot0=window.addLot,preview0=window.previewNew,login0=window.login;
 window.addLot=(...a)=>{if(check([...LOT,['loc',has,'Nhập vị trí'],['nvl',v=>v.length<=60,'Tối đa 60 ký tự']]))return addLot0(...a)};
 window.previewNew=()=>{if(check(LOT))preview0()};
