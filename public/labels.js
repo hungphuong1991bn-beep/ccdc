@@ -404,7 +404,7 @@ function openEdit(code){
   const d=dlg(`<h3>Sửa thông tin tem</h3><p class="mute">Mã QR: <b>${esc(code)}</b> (không thay đổi)</p>
    <div class="form">${inp('name','Tên CCDC','maxlength="150"')}${inp('nvl','Mã NVL (lưu dạng chữ, giữ số 0 đầu)','maxlength="60" inputmode="text"')}${inp('unit','ĐVT','maxlength="30"')}${inp('loc','Vị trí','maxlength="80"')}${inp('dept','Bộ phận','maxlength="80"')}</div>
    <p class="mute" id="ed-note">Đổi ĐVT sẽ làm nội dung ghi kèm trong QR (mã|SL|ĐVT) thay đổi khi in lại; mã tem vẫn giữ nguyên và vẫn quét được.</p>
-   ${famN?`<label class="chk1"><input type="checkbox" id="ed-all" checked> Áp dụng Tên, ĐVT, Mã NVL đã đổi cho ${famN} tem khác cùng tên &amp; ĐVT</label>`:''}
+   ${famN?`<label class="chk1"><input type="checkbox" id="ed-all"> Áp dụng Tên, ĐVT, Mã NVL đã đổi cho ${famN} tem khác cùng tên &amp; ĐVT</label>`:''}
    <menu><button value="">Hủy</button><button class="go" id="ed-ok">Lưu thay đổi</button></menu>`);
   d.querySelector('menu button[value=""]').onclick=()=>d.close();
   d.querySelector('#ed-ok').onclick=async()=>{
