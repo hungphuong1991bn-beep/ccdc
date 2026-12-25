@@ -10,7 +10,7 @@
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="excel.js?v=4.14.0"></script>
-<script src="labels.js?v=4.14.0-b3"></script>
+<script src="labels.js?v=4.14.0-b4"></script>
 <script src="report.js?v=4.14.0-p4"></script>
 <style>
 :root{--bg:#F4F6FA;--card:#fff;--ink:#172033;--mute:#788398;--line:#E8ECF2;--cu:#315EF6;--navy:#101B33;--mid:#172744;--ok:#159B72;--warn:#E9A23B;--bad:#DC5361;--sh:0 1px 2px #101b330d}
@@ -143,7 +143,7 @@ let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
 const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.14.0';
 let mustUpdate=false;
-let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false;
+let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false,SU=false;
 const picked=new Set();
 const status=t=>{const e=$('st');e.textContent=t;e.style.color=/Lỗi|Mất/.test(t)?'#ff7b72':/Đang|Chờ/.test(t)?'#f2b84b':'#5fd08a'};
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)};
@@ -228,8 +228,8 @@ const views=[
   ${P(4,`<p>Thao tác này làm tem hiện tại hết hiệu lực.</p><div class="row"><select id="kind"><option>Hỏng</option><option>Mất</option><option>Thanh lý</option></select>${field('bqty','Số lượng','number')}${field('why','Lý do')}${field('by','Người báo')}<button class="bad" onclick="writeOff()">Ghi nhận</button></div>`)}</section>`},
 ()=>`<details class="box newlot" ${SNEW||!allLots().length?'open':''} ontoggle="SNEW=this.open"><summary>＋ Tạo lô CCDC mới</summary><div class="row">${field('name','Tên CCDC')}${field('nvl','Mã NVL')}${field('unit','ĐVT')}${field('qty','SL / tem','number')}${field('ntem','Số tem','number',1)}${field('loc','Vị trí')}<button onclick="previewNew()"><i data-lucide="eye"></i> Xem trước tem QR</button><button id="addbtn" class="go" onclick="addLot()">Tạo lô mới</button></div><small class="mute">Mã NVL lưu dạng chữ nên giữ nguyên số 0 ở đầu. Mã NVL có thể để trống rồi bổ sung sau bằng nút Sửa.</small></details>
   ${lastMade&&db.lots[lastMade]?`<div class="box note" id="made"><span>Đã tạo <b>${esc(lastMade)}</b>.</span><button class="go" data-act="prev" data-c="${esc(lastMade)}">Xem trước &amp; in tem</button><button onclick="lastMade='';this.closest('.box').remove()">Ẩn</button></div>`:''}
-  <div class="row filt"><input id="sq" type="search" placeholder="Tìm mã QR, tên, Mã NVL, vị trí" value="${esc(SQ)}" oninput="stockFilter()">${nvlSelect()}<select id="ss" aria-label="Sắp xếp" onchange="stockFilter()">${[['','Thứ tự tạo'],['new','Mã mới nhất'],['name','Tên A–Z'],['loc','Vị trí'],['qty','Tồn nhiều nhất']].map(([v,t])=>`<option value="${v}" ${SS===v?'selected':''}>${t}</option>`).join('')}</select><button onclick="SL=!SL;render()">${SL?'Xem dạng lưới':'Xem dạng danh sách'}</button><label class="chk1"><input type="checkbox" id="sd" ${SD?'checked':''} onchange="stockFilter()"> Hiện tem đã xóa</label><button onclick="clearStockFilter()">Xóa lọc</button><small id="scount" class="mute"></small></div>
-  <div class="row"><button onclick="pickAll(true)">Chọn tất cả</button><button onclick="pickAll(false)">Bỏ chọn</button><button class="go" onclick="printTags()">In tem đã chọn</button><button onclick="exportStock()">Xuất Excel tồn kho</button><button onclick="exportTags()">Xuất Excel tem QR</button></div>
+  <div class="row filt"><input id="sq" type="search" placeholder="Tìm mã QR, tên, Mã NVL, vị trí" value="${esc(SQ)}" oninput="stockFilter()">${nvlSelect()}<select id="ss" aria-label="Sắp xếp" onchange="stockFilter()">${[['','Thứ tự tạo'],['new','Mã mới nhất'],['name','Tên A–Z'],['loc','Vị trí'],['qty','Tồn nhiều nhất']].map(([v,t])=>`<option value="${v}" ${SS===v?'selected':''}>${t}</option>`).join('')}</select><button onclick="SL=!SL;render()">${SL?'Xem dạng lưới':'Xem dạng danh sách'}</button><label class="chk1"><input type="checkbox" id="sd" ${SD?'checked':''} onchange="stockFilter()"> Hiện tem đã xóa</label><label class="chk1"><input type="checkbox" id="su" ${SU?'checked':''} onchange="stockFilter()"> Chưa in tem</label><button onclick="clearStockFilter()">Xóa lọc</button><small id="scount" class="mute"></small></div>
+  <div class="row"><button onclick="pickAll(true)">Chọn tất cả</button><button onclick="pickAll(false)">Bỏ chọn</button><button class="go" onclick="printTags()">In tem đã chọn</button><button class="go" onclick="printUnprinted()" ${unprintedCodes().length?'':'disabled'}>In tem chưa in (${unprintedCodes().length})</button>${canEdit()?'<button onclick="markSelected()">Đánh dấu đã in</button>':''}<button onclick="exportStock()">Xuất Excel tồn kho</button><button onclick="exportTags()">Xuất Excel tem QR</button></div>
   <div id="stk">${stockTable()}</div>`,
 ()=>'<div class="row"><button onclick="exportCatalog()">Xuất Excel danh mục</button></div>'+table(['Tên CCDC','Mã NVL','ĐVT','Số lô','Tổng tồn'],catalogRows().map(r=>r.map((v,i)=>esc(i>2?fmtQty(v):v)))),
 ()=>`<div class="box"><p>Dòng đầu của file Excel cần có các cột: <b>Mã QR</b> (để trống nếu chưa có), <b>Tên CCDC</b>, <b>ĐVT</b>, <b>Số lượng</b>, <b>Vị trí</b>. Có thể thêm cột <b>Mã NVL</b> (cột Mã NVL nên đặt định dạng Text để giữ số 0 đầu).</p>
@@ -314,7 +314,7 @@ let ST='',SS='',SL=false,SNEW=false;
 const stockState=x=>x.deleted?['off','Đã xóa']:x.out?['out','Đã xuất']:x.qty>0?['in','Trong kho']:['off','Hết hiệu lực'];
 const stockRows=()=>{const r=stockBase().filter(x=>!ST||stockState(x)[0]===ST),t=(a,b)=>String(a||'').localeCompare(String(b||''),'vi',{numeric:true});
   return SS?r.sort((a,b)=>SS==='name'?t(a.name,b.name):SS==='loc'?t(a.loc,b.loc):SS==='qty'?b.qty-a.qty:t(b.code,a.code)):r};
-const stockBase=()=>{const q=SQ.trim().toLowerCase();return allLots().filter(x=>(SD||!x.deleted)&&nvlMatch(x)&&(!q||[x.code,x.name,nvlOf(x),x.unit,x.loc,x.dept].join(' ').toLowerCase().includes(q)))};
+const stockBase=()=>{const q=SQ.trim().toLowerCase();return allLots().filter(x=>(SD||!x.deleted)&&(!SU||isUnprinted(x))&&nvlMatch(x)&&(!q||[x.code,x.name,nvlOf(x),x.unit,x.loc,x.dept].join(' ').toLowerCase().includes(q)))};
 function stockTable(){
   const rows=stockRows(),del=canDelete(),ed=canEdit(),last={},units={};
   db.log.forEach(l=>last[l.code]=l);
@@ -331,8 +331,8 @@ function stockTable(){
     <p class="last">${l?`Gần nhất: ${esc(l.type)} ${esc(fmtQty(l.qty))}, ${esc(l.t)}`:'Chưa có giao dịch'}</p>
     ${hist[x.code]?`<details><summary>Lịch sử (${hist[x.code].length})</summary>${hist[x.code].slice(-5).reverse().map(h=>`<div class="ev"><span><b>${esc(h.type)}</b> ${esc(fmtQty(h.qty))}${h.loc?', '+esc(h.loc):''}</span><small>${esc(h.t)}</small></div>`).join('')}</details>`:''}
     <footer><button class="sm" data-act="prev" data-c="${code}" ${ok?'':'disabled'}>Xem tem</button>${ed&&!x.deleted?`<button class="sm" data-act="edit" data-c="${code}">Sửa</button>`:''}${ed&&!x.deleted&&!x.out&&x.qty>0?`<button class="sm" data-c="${code}" onclick="fixQty(this.dataset.c)">Sửa SL</button>`:''}${del&&!x.deleted?`<button class="sm bad" data-act="del" data-c="${code}">Xóa</button>`:''}</footer></article>`}).join('')||'<p class="box empty">Không có tem phù hợp. Hãy xóa lọc hoặc tạo lô mới.</p>'}</div>`}
-function stockFilter(){SQ=$('sq').value;SN=$('sn').value;SD=$('sd').checked;SS=$('ss').value;pages={};$('stk').innerHTML=stockTable();paginate()}
-function clearStockFilter(){SQ=SN=ST=SS='';SD=false;render()}
+function stockFilter(){SQ=$('sq').value;SN=$('sn').value;SD=$('sd').checked;SU=$('su').checked;SS=$('ss').value;pages={};$('stk').innerHTML=stockTable();paginate()}
+function clearStockFilter(){SQ=SN=ST=SS='';SD=SU=false;render()}
 function pickAll(on){stockRows().filter(printable).forEach(x=>on?picked.add(x.code):picked.delete(x.code));document.querySelectorAll('.pick:not(:disabled)').forEach(c=>c.checked=on)}
 document.addEventListener('change',e=>{const t=e.target;if(t.classList?.contains('pick'))t.checked?picked.add(t.value):picked.delete(t.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const c=b.dataset.c;

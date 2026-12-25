@@ -106,9 +106,9 @@ function framePrint(html){return new Promise((res,rej)=>{
   f.srcdoc=`<!doctype html><meta charset="utf-8">${css}<body><div id="print">${html}</div></body>`;
   document.body.append(f);
 })}
-async function autoPrint(codes){
+// Gửi lệnh in mẫu cuộn 2 tem ngang (2 mã khác nhau mỗi hàng). Lỗi thì ném ra cho nơi gọi xử lý
+async function sendSeq(codes){
   const O={...LB,...SEQ},box=$('print');
-  try{
     box.innerHTML=printHTML(codes.map(c=>db.lots[c]),O);lbPageStyle(O);
     box.classList.add('measure');fitLabels(box);box.classList.remove('measure');
     // QR là SVG vẽ ngay trong HTML: đủ số hình mới được in
@@ -121,7 +121,79 @@ async function autoPrint(codes){
       alert(`Không in thẳng được: ${r?.reason||'không rõ lý do'}. Đang mở hộp thoại in.`);
     }
     await framePrint(box.innerHTML);
-  }catch(e){alert(`Đã lưu ${codes.length} lô nhưng chưa in được: ${e.message}. Đừng tạo lại, hãy in lại từ danh sách kho.`)}
+}
+async function autoPrint(codes){
+  try{await sendSeq(codes)}
+  catch(e){return alert(`Đã lưu ${codes.length} lô nhưng chưa in được: ${e.message}. Đừng tạo lại, hãy in lại từ danh sách kho.`)}
+  await confirmPrinted(codes);
+}
+
+// ---------- Ghi nhận đã in tem (printedAt, printedBy) ----------
+const BATCH=50;
+const isUnprinted=x=>!!x&&!x.deleted&&!x.out&&x.qty>0&&!x.printedAt;
+const unprintedCodes=()=>allLots().filter(isUnprinted).map(x=>x.code).sort();
+// Tem còn cần ghi nhận. Tem đã có printedAt được bỏ qua nên không bao giờ bị ghi đè
+const toMark=codes=>codes.filter(c=>{const x=db.lots[c];return x&&!x.deleted&&!x.printedAt});
+// Trả về true nếu đã lưu (hoặc không còn gì để lưu)
+async function writePrinted(codes){
+  if(!ready())return false;
+  const list=toMark(codes);if(!list.length)return true;
+  const at=new Date().toISOString();
+  list.forEach(c=>{db.lots[c].printedAt=at;db.lots[c].printedBy=me});
+  const ok=await save();refresh();return ok;
+}
+// Hộp hỏi 2 nút. onOk trả false thì giữ hộp lại để bấm lại
+function askBox(title,text,okText,onOk){
+  return new Promise(res=>{
+    const d=dlg(`<h3></h3><p></p><menu><button value="">Hủy</button><button type="button" class="go"></button></menu>`);
+    d.querySelector('h3').textContent=title;d.querySelector('p').textContent=text;
+    const [no,yes]=d.querySelectorAll('button');let done=false;yes.textContent=okText;
+    no.onclick=()=>d.close();
+    yes.onclick=async()=>{yes.disabled=true;
+      if(onOk&&!await onOk()){yes.disabled=false;return}
+      done=true;d.close()};
+    d.addEventListener('close',()=>res(done));
+  });
+}
+// Sau khi gửi lệnh in: chỉ bấm "Đủ" mới lưu
+async function confirmPrinted(codes,note=''){
+  const list=toMark(codes);if(!list.length)return true;
+  if(!canEdit()){alert('Tài khoản chỉ có quyền xem nên không ghi nhận đã in. Các tem này vẫn tính là chưa in.');return false}
+  return askBox('Tem đã in ra đủ chưa?',`${list.length} tem. Bấm Hủy thì các tem này vẫn là chưa in.${note}`,'Đủ',()=>writePrinted(list));
+}
+let batching=false;
+async function printUnprinted(){
+  if(batching)return;
+  const all=unprintedCodes();if(!all.length)return alert('Không còn tem nào chưa in');
+  batching=true;
+  try{
+    const m=Math.ceil(all.length/BATCH);
+    if(!await askBox('In tem chưa in',`Có ${all.length} tem chưa in.${m>1?` Chia ${m} đợt, mỗi đợt tối đa ${BATCH} tem.`:''}`,'In'))return;
+    for(let i=0;i<m;i++){
+      // Lọc lại theo dữ liệu mới nhất: máy khác có thể vừa in hoặc xuất một số tem
+      const codes=all.slice(i*BATCH,(i+1)*BATCH).filter(c=>isUnprinted(db.lots[c]));
+      if(!codes.length)continue;
+      const label=m>1?`đợt ${i+1}/${m}`:'';
+      try{await sendSeq(codes)}
+      catch(e){return alert(`Chưa in được ${label}: ${e.message}. Các tem này vẫn là chưa in.`)}
+      const more=i<m-1;
+      if(canEdit()){
+        if(!await confirmPrinted(codes,more?` Bấm Đủ sẽ in tiếp đợt ${i+2}/${m}.`:''))return;
+      }else if(more){
+        if(!await askBox(`Đã gửi lệnh in ${label}`,`Tài khoản chỉ xem nên không ghi nhận đã in. In tiếp đợt ${i+2}/${m}?`,'In tiếp'))return;
+      }else await confirmPrinted(codes);
+    }
+  }finally{batching=false}
+}
+// Đánh dấu các tem đã chọn mà không in (tem đã dán từ trước)
+async function markSelected(){
+  if(!canEdit())return alert('Tài khoản chỉ có quyền xem');
+  const sel=[...picked],list=toMark(sel);
+  if(!sel.length)return alert('Chọn ít nhất một tem');
+  if(!list.length)return alert('Các tem đã chọn đều đã được ghi nhận in');
+  const skip=sel.length-list.length;
+  if(await askBox('Đánh dấu đã in',`Đánh dấu ${list.length} tem là đã in?${skip?` Bỏ qua ${skip} tem đã ghi nhận trước đó.`:''}`,'Đánh dấu',()=>writePrinted(list)))
+    toast(`Đã đánh dấu ${list.length} tem`);
 }
 function openStudio(codes,draft,seq){
   if(draft){const ds=[].concat(draft),cs=ds.map(x=>x.code);
@@ -284,14 +356,16 @@ async function psPrint(){
   const box=$('print');box.innerHTML=printHTML(list,O);lbPageStyle(O);
   box.classList.add('measure');const bad=[...new Set(fitLabels(box))];box.classList.remove('measure');
   if(bad.length&&!confirm(`${bad.length} tem có nội dung quá dài, đã co chữ tối đa nhưng vẫn có thể bị cắt. Vẫn in?`))return;
+  const codes=[...new Set(list.map(x=>x.code))];
   setTimeout(async()=>{
     // Bản cài Windows: in thẳng khổ 103 x 30 mm. Không có máy Zebra hoặc in lỗi thì mở hộp thoại in như cũ.
     if(window.ccdcPrint&&O.mode==='thermal'){
       const r=await window.ccdcPrint.label(lbGeom(O).pw,O.h).catch(e=>({ok:false,reason:e.message}));
-      if(r?.ok)return toast(`Đã gửi lệnh in tới ${r.name}`);
+      if(r?.ok){toast(`Đã gửi lệnh in tới ${r.name}`);return confirmPrinted(codes)}
       alert(`Không in thẳng được: ${r?.reason||'không rõ lý do'}. Đang mở hộp thoại in.`);
     }
     window.print();
+    await confirmPrinted(codes);
   },150);
 }
 async function psCreate(){
