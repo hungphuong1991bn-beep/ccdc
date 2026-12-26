@@ -1,0 +1,28 @@
+{
+ "kho_tp": {
+  ".read": true,
+  ".write": "newData.exists()",
+  ".validate": "!data.exists() || newData.child('ver').val() === data.child('ver').val() + 1",
+  "lots": {
+   "$k": {
+    ".validate": "newData.child('qty').isNumber() && newData.child('qty').val() >= 0"
+   }
+  },
+  "log": {
+   "$i": {
+    "$f": {
+     ".validate": "!data.exists() || newData.val() === data.val()"
+    }
+   }
+  }
+ },
+ "kho_tp_anh": {
+  ".read": true,
+  "$lot": {
+   "$i": {
+    ".write": true,
+    ".validate": "newData.child('data').isString() && newData.child('data').val().length <= 600000"
+   }
+  }
+ }
+}
