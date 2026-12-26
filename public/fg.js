@@ -86,14 +86,13 @@ const boss=()=>openMode||role==='admin';
 // ---------- Xử lý tem và thao tác lô (như CCDC) ----------
 let cm=null,found=[],stf='',srt='',h1='',h2='';
 async function stopCam(){const c=cm;cm=null;if(c)try{await c.stop();c.clear()}catch(e){}}
-async function startCam(){if(cm)return stopCam();if(!window.Html5Qrcode)return alert('Chưa tải được thư viện quét');const h=cm=new Html5Qrcode('fgr');
- try{await h.start({facingMode:'environment'},{fps:10,qrbox:220},async t=>{if(cm!==h)return;await stopCam();got(t)},()=>{})}catch(e){cm=null;alert(camError(e))}}
+function startCam(){quetQR(t=>{got(t);if(view==='kk'&&found.length)more('calc')})}
 async function photo(f){if(!f)return;await stopCam();try{const h=new Html5Qrcode('fgr'),t=await h.scanFile(f,false);h.clear();got(t)}catch(e){alert('Không đọc được QR trong ảnh')}}
 function got(text){let t=String(text).trim();if(t.includes('#tp='))t=decodeURIComponent(t.split('#tp=')[1]);t=t.toUpperCase();
  found=D.lots?.[t]?[t]:lots().filter(([,x])=>[x.code,x.lot].some(v=>String(v).toUpperCase()===t)).map(a=>a[0]);
  if(!found.length)return alert('Không tìm thấy mã hoặc số lô này');
  if(view==='kk'){box.querySelector('#kf [data-k=id]').value=found[0];return}cur=found[0];draw()}
-const scanner=()=>`<div class="g"><label>Gõ/quét mã TP hoặc số lô rồi Enter<input id="scan"></label><button data-a="cam">Mở / tắt camera</button><label>Quét từ ảnh<input type="file" id="qrimg" accept="image/*" capture="environment"></label></div><div id="fgr" style="max-width:320px"></div>`;
+const scanner=()=>`<div class="g"><button class="on" data-a="cam"><i data-lucide="scan-line"></i>Quét mã QR</button><label>Hoặc gõ mã TP / số lô rồi Enter<input id="scan"></label></div>`;
 function outs(k){let q=0,kg=0;logs().forEach(l=>{if(key(l.code,l.lot)===k){const s=l.type==='Xuất'?1:l.type==='Trả'?-1:0;q+=s*l.qty;kg+=s*l.kg}});return{q:num(q),kg:num(kg)}}
 const EF=F.filter(f=>!['code','lot','kg'].includes(f[0]));
 function handle(){const x=D.lots?.[cur],pickList=found.length>1?`<p>${found.map(k=>`<button data-a="sel" data-id="${esc(k)}">${esc(D.lots[k]?.code+' | '+D.lots[k]?.lot)}</button>`).join(' ')}</p>`:'';

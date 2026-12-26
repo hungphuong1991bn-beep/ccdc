@@ -141,7 +141,7 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê','Nhập xuất tồn'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.24.0';
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.25.0';
 let mustUpdate=false;
 let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false,SU=false;
 const picked=new Set();
@@ -685,4 +685,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 start();checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.14.0-b1"></script><script src="ui-premium.js?v=4.14.0-p7"></script><script src="fg.js?v=4.24.0"></script></body></html>
+</script><script src="ui.js?v=4.14.0-b1"></script><script src="ui-premium.js?v=4.14.0-p7"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.25.0"></script><script src="fg.js?v=4.25.0"></script></body></html>
