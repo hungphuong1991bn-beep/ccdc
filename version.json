@@ -1,10 +1,10 @@
 {
- "version": "4.12.0",
+ "version": "4.26.0",
  "build": 3,
- "releaseDate": "2026-12-23",
+ "releaseDate": "2026-12-26",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Giao diện mới: tồn kho và lịch sử dạng thẻ, không cuộn ngang",
+ "releaseNotes": "Kho thành phẩm: biểu đồ mới, thu gọn menu, sắp xếp cột, dạng thẻ trên điện thoại",
  "notes": [
-  "Giao diện mới: tồn kho và lịch sử dạng thẻ, không cuộn ngang"
+  "Kho thành phẩm: biểu đồ mới, thu gọn menu, sắp xếp cột, dạng thẻ trên điện thoại"
  ]
 }
