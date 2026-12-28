@@ -494,11 +494,11 @@ push(){const moi=tach(),cu=phang(S),up={};for(const k in moi)if(moi[k]!==cu[k])u
 ref.update(up,err=>{pend--;dung();if(err)alert('CHƯA lưu được (máy khác vừa cập nhật hoặc không đủ quyền). Hãy làm lại, không dùng tem vừa in.');show()})}};
 if(!window.firebase)return st('Không có mạng: chỉ xem');
 if(D.who)localStorage.khoWho=localStorage.khoWho||D.who;
-firebase.initializeApp(FB);const au=firebase.auth();st('Đang kết nối…');let box_,me;
+firebase.initializeApp(FB);const S0=!FB.apiKey&&parent.appSession,au=FB.apiKey?firebase.auth():{onAuthStateChanged:f=>f(S0?{uid:S0.u,displayName:S0.u}:null)};st('Đang kết nối…');let box_,me;
 au.onAuthStateChanged(u=>{if(!u){if(box_)return;box_=document.createElement('div');box_.style.cssText='position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;padding:20px';
 box_.textContent='Hãy đăng nhập ở CCDC rồi mở lại Kho thành phẩm.';document.body.append(box_);return}
 if(box_){box_.remove();box_=null}
-const db=firebase.database();if(me)me.off();me=db.ref('roles/'+u.uid);
+const db=firebase.database();if(me)me.off();me=FB.apiKey?db.ref('roles/'+u.uid):{off(){},on:(e,f)=>f({val:()=>S0.r})};
 const vao=(q,ten0)=>{let ten=ten0||u.displayName;if(!ten){ten=(prompt('Tên của bạn (chỉ hỏi một lần cho tài khoản này)')||'').trim()||u.email.split('@')[0];u.updateProfile({displayName:ten}).catch(()=>{})}
 D.who=localStorage.khoWho=ten;quyen(q);if(ref)return;ref=db.ref('kho2');
 db.ref('.info/connected').on('value',c=>{on=!!c.val();show()});
@@ -517,7 +517,7 @@ const phu=firebase.apps.find(a=>a.name==='them')||firebase.initializeApp(FB,'the
 try{await a.setPersistence('none');const{user}=await a.createUserWithEmailAndPassword(email,pw);await db.ref('users/'+user.uid).set({ten,email,q,khoa:false});await a.signOut();alert('Đã thêm '+ten);['ut','ue','up'].forEach(i=>$(i).value='');ve()}catch(e){alert('Không thêm được: '+e.code)}$('um').disabled=false};
 ve()};
 }
-go('Tổng quan');if(FB.apiKey)dongBo();else alert('CCDC chưa bật đăng nhập Firebase nên kho chưa đồng bộ được.');
+go('Tổng quan');if(FB.databaseURL)dongBo();else alert('Thiếu cấu hình Firebase nên kho chưa đồng bộ được.');
 </script><script>
 /* chạm ra ngoài để đóng menu */
 addEventListener('click',e=>{const n=document.getElementById('nav');if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');e.preventDefault();e.stopPropagation()}},true);

@@ -1,0 +1,15 @@
+{
+ "ccdc_users": {
+  ".read": true,
+  ".write": true
+ },
+ "kho2": {
+  ".read": true,
+  ".write": true,
+  "meta": {
+   "v": {
+    ".validate": "!data.exists() || newData.val() === data.val() + 1"
+   }
+  }
+ }
+}

@@ -1,10 +1,10 @@
 {
- "version": "4.34.0",
- "build": 10,
+ "version": "4.35.0",
+ "build": 11,
  "releaseDate": "2026-12-28",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Giao diện nền sáng xanh ngọc",
+ "releaseNotes": "Đăng nhập app và quản lý tài khoản",
  "notes": [
-  "Giao diện nền sáng xanh ngọc"
+  "Đăng nhập app và quản lý tài khoản"
  ]
 }
