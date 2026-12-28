@@ -32,6 +32,15 @@
   "users": {
    ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'",
    ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'"
+  },
+  "kho2": {
+   ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child(auth.uid).val() === 'staff')",
+   ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child(auth.uid).val() === 'staff')",
+   "meta": {
+    "v": {
+     ".validate": "!data.exists() || newData.val() === data.val() + 1"
+    }
+   }
   }
  }
 }

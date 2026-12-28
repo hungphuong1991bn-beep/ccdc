@@ -4,9 +4,9 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-database-compat.js"></script>
+<script src="../firebase-config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root{--bg:#0b1211;--card:#131d1c;--field:#0f1817;--ink:#e6efed;--mute:#92a5a1;--line:#243331;--blue:#0f8a7c;--link:#4fd1bf;--soft:#14302c;--ok:#4ccf8a;--bad:#ff7b72;color-scheme:dark}
 :root[data-l]{--card:#fff;--field:#fff;--ok:#157a48;--bad:#c4322b;color-scheme:light}
@@ -92,9 +92,9 @@ body[data-q=kk] label:has(#so){display:none}#cho{position:fixed;left:0;right:0;t
 .goiy{max-height:260px;overflow:auto;border:1px solid #0d948866;border-radius:10px;margin-top:4px;text-align:left;width:100%}.goiy div{padding:8px 12px;cursor:pointer;font-size:13px}.goiy div:hover{background:#0d948822}
 #cn::after{content:attr(data-pb);margin-left:auto;font-size:11px;opacity:.65}
 #moi{position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:35;background:#b45309;color:#fff;font-weight:700}
-</style></head><body><nav id="nav"></nav><header><h1 id="title"></h1><button id="back" title="Phím tắt: Esc" disabled style="margin-right:12px">← Quay lại</button><button id="theme">Sáng / Tối</button></header><span id="sy"></span><main id="m"></main><div id="print"></div>
+</style><style>#dx,#dx2{display:none}</style></head><body><nav id="nav"></nav><header><h1 id="title"></h1><button id="back" title="Phím tắt: Esc" disabled style="margin-right:12px">← Quay lại</button><button id="theme">Sáng / Tối</button></header><span id="sy"></span><main id="m"></main><div id="print"></div>
 <script>
-const $=i=>document.getElementById(i),KEY='khoTP2';
+const $=i=>document.getElementById(i),KEY='khoTP2_ccdc';
 const KHO={btp:'BTP chờ nắp đầu mũ',gc:'TP thuê GC',tp:'TP CAP',tl:'Trả lại',ng:'NG'};let WH='tp',tatCa=false;const trong=w=>tatCa||w===WH;try{WH=KHO[localStorage.khoW]?localStorage.khoW:'tp'}catch(e){}
 const uid=(()=>{let n=0;return()=>Date.now().toString(36).padStart(9,'0')+String(++n%10000).padStart(4,'0')+Math.random().toString(36).slice(2,6)})();
 let D={p:[{c:'TP001',n:'Đầu cốt CAT8 RJ45 8P8C',u:'Cái'},{c:'TP002',n:'Dây nhảy mạng CAT6 2m',u:'Sợi'}],b:[],x:[]};
@@ -103,7 +103,7 @@ D.x.forEach(x=>{x.nv??='';x.ph??=''});
 const stamp=()=>{const moi=D.x.filter(x=>x.nv===undefined);if(!moi.length)return;if(!D.who)D.who=localStorage.khoWho||'Chưa rõ';for(const x of moi){x.i??=uid();x.w??=box(x.b)?.w||'tp'}const ma={},d=today().slice(2).replace(/-/g,'');
 for(const x of moi){const h={N:'PN',B:'PXB',S:'PXS',M:'PXD',G:'PXG',H:'PTG',K:'PKK',T:'PTT',C:'PDC',D:'PTD',V:'PCV',R:'PTL',X:'PCK',Y:'PCK'}[x.t];if(!ma[h]){D.so=(D.so||0)+1;ma[h]=h+'-'+d+'-'+String(D.so).padStart(4,'0')}x.nv=D.who;x.ph=ma[h]}};
 /* ĐỒNG BỘ: dán cấu hình Firebase vào đây (để trống = chỉ lưu trên máy này) */
-const FB={apiKey:'AIzaSyAAoC3FyayYPQ_lWxuYXKTiZl5yCsebS9U',authDomain:'kho-capt1.firebaseapp.com',databaseURL:'https://kho-capt1-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'kho-capt1',appId:'1:312424897523:web:fff87fe9be852942865086'};
+const FB=window.FB||{};
 let SY=null;
 const save=()=>{if(SY)SY.check();stamp();try{localStorage[KEY]=JSON.stringify(D)}catch(e){alert('Không lưu được dữ liệu')}if(SY)SY.push()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -496,17 +496,15 @@ if(!window.firebase)return st('Không có mạng: chỉ xem');
 if(D.who)localStorage.khoWho=localStorage.khoWho||D.who;
 firebase.initializeApp(FB);const au=firebase.auth();st('Đang kết nối…');let box_,me;
 au.onAuthStateChanged(u=>{if(!u){if(box_)return;box_=document.createElement('div');box_.style.cssText='position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;padding:20px';
-box_.innerHTML='<div class="f"><b>Đăng nhập kho</b><label>Email<input id="em" type="email"></label><label>Mật khẩu<input id="pw" type="password"></label><button class="p" id="dn">Đăng nhập</button></div>';document.body.append(box_);
-$('dn').onclick=()=>au.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(e=>alert('Không đăng nhập được: '+e.code));$('pw').onkeydown=e=>{if(e.key==='Enter')$('dn').click()};return}
+box_.textContent='Hãy đăng nhập ở CCDC rồi mở lại Kho thành phẩm.';document.body.append(box_);return}
 if(box_){box_.remove();box_=null}
-const db=firebase.database();if(me)me.off();me=db.ref('users/'+u.uid);
+const db=firebase.database();if(me)me.off();me=db.ref('roles/'+u.uid);
 const vao=(q,ten0)=>{let ten=ten0||u.displayName;if(!ten){ten=(prompt('Tên của bạn (chỉ hỏi một lần cho tài khoản này)')||'').trim()||u.email.split('@')[0];u.updateProfile({displayName:ten}).catch(()=>{})}
 D.who=localStorage.khoWho=ten;quyen(q);if(ref)return;ref=db.ref('kho2');
 db.ref('.info/connected').on('value',c=>{on=!!c.val();show()});
 ref.on('value',c=>{S=c.val()||{};V0=S.meta?S.meta.v:0;SY.ready=true;if(!pend)dung()},e=>st('Không có quyền: '+e.code))};
-const thoat=m=>{alert(m);au.signOut().then(()=>location.reload())};
-if(u.uid===CHU)return vao('admin');
-me.on('value',c=>{const r=c.val();if(!r||r.khoa||!QUYEN[r.q])return thoat('Tài khoản chưa được cấp quyền hoặc đã bị khóa');vao(r.q,r.ten)},e=>thoat('Không đọc được quyền: '+e.code))});
+const chan=m=>{st(m);alert(m)};
+me.on('value',c=>{const q={admin:'admin',staff:'kho'}[c.val()];if(!q)return chan('Tài khoản CCDC này chưa được cấp quyền dùng kho (cần admin hoặc staff).');vao(q)},e=>chan('Không đọc được quyền: '+e.code))});
 V['Người dùng']=async()=>{const db=firebase.database();
 $('m').innerHTML=`<div class="f"><b>Thêm người dùng</b><label>Tên<input id="ut"></label><label>Email đăng nhập<input id="ue" type="email" placeholder="an@kho.vn" autocomplete="off"></label><label>Mật khẩu (từ 6 ký tự)<input id="up" autocomplete="off"></label><label>Quyền<select id="uq"><option value="kho">Thủ kho</option><option value="kk">Kiểm kê</option><option value="admin">Quản trị</option></select></label><button class="p" id="um">Thêm</button></div><h3>Danh sách</h3><div id="ul"></div>`;
 let ds={};const ve=async()=>{try{ds=(await db.ref('users').once('value')).val()||{}}catch(e){return alert('Chưa đọc được danh sách. Kiểm tra đã sửa Rules chưa: '+e.code)}
@@ -518,8 +516,8 @@ $('um').onclick=async()=>{const ten=$('ut').value.trim(),email=$('ue').value.tri
 const phu=firebase.apps.find(a=>a.name==='them')||firebase.initializeApp(FB,'them'),a=phu.auth();$('um').disabled=true;
 try{await a.setPersistence('none');const{user}=await a.createUserWithEmailAndPassword(email,pw);await db.ref('users/'+user.uid).set({ten,email,q,khoa:false});await a.signOut();alert('Đã thêm '+ten);['ut','ue','up'].forEach(i=>$(i).value='');ve()}catch(e){alert('Không thêm được: '+e.code)}$('um').disabled=false};
 ve()};
-add('Người dùng',()=>go('Người dùng'));IC['Người dùng']=IC['Đổi người thao tác'];icon($('nav').lastChild)}
-go('Tổng quan');if(FB.apiKey)dongBo();
+}
+go('Tổng quan');if(FB.apiKey)dongBo();else alert('CCDC chưa bật đăng nhập Firebase nên kho chưa đồng bộ được.');
 </script><script>
 /* chạm ra ngoài để đóng menu */
 addEventListener('click',e=>{const n=document.getElementById('nav');if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');e.preventDefault();e.stopPropagation()}},true);

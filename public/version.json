@@ -1,10 +1,10 @@
 {
- "version": "4.32.0",
- "build": 8,
+ "version": "4.33.0",
+ "build": 9,
  "releaseDate": "2026-12-28",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Thay kho thành phẩm cũ bằng kho mới",
+ "releaseNotes": "Kho thành phẩm dùng chung đăng nhập CCDC",
  "notes": [
-  "Thay kho thành phẩm cũ bằng kho mới"
+  "Kho thành phẩm dùng chung đăng nhập CCDC"
  ]
 }

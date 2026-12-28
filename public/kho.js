@@ -11,9 +11,5 @@ const open=()=>{make();box.hidden=false};
 const fab=document.createElement('button');fab.innerHTML='<i data-lucide="warehouse"></i><span>Kho thành phẩm</span>';fab.onclick=()=>{document.body.classList.remove('open');open()};
 const mount=()=>{const n=document.getElementById('nav');if(n&&n.children.length&&!n.contains(fab))n.append(fab),globalThis.lucide?.createIcons()};
 new MutationObserver(mount).observe(document.getElementById('nav'),{childList:true});mount();
-/* Đăng nhập một lần: chuyển tài khoản CCDC sang Firebase của kho; mật khẩu chỉ giữ trong bộ nhớ */
-const khoAuth=async()=>{make();for(let i=0;i<150;i++){try{const w=frame.contentWindow;if(w.location.pathname.includes('/kho/')&&w.firebase?.apps.length)return w.firebase.auth()}catch(e){}await new Promise(r=>setTimeout(r,100))}throw Error('timeout')};
-window.khoThoat=()=>{window.ssoCred=null;if(box)box.hidden=true;khoAuth().then(a=>a.signOut()).catch(()=>{})};
-const sso=async([email,pw])=>{try{const a=await khoAuth();await a.signOut();await a.signInWithEmailAndPassword(email.trim(),pw)}catch(e){alert('Chưa tự đăng nhập được kho thành phẩm. Kho cần tài khoản cùng email và mật khẩu với CCDC.')}};
-const t=setInterval(()=>{if(window.firebase?.apps.length){clearInterval(t);firebase.auth&&firebase.apps[0].options.apiKey&&firebase.auth().onAuthStateChanged(u=>{const c=window.ssoCred;if(u&&c){window.ssoCred=null;sso(c)}})}},200);
+window.khoThoat=()=>{box?.remove();box=null};
 })();
