@@ -134,7 +134,7 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='screen'">
 <link rel="stylesheet" href="ui.css?v=4.39.0"><link rel="stylesheet" href="ui-premium.css?v=4.39.0">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="theme.css?v=4.39.0"></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="theme.css?v=4.39.0"><link rel="stylesheet" href="topbar.css?v=4.39.1"></head><body>
 <aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><details class="acct"><summary id="acct">Tùy chọn</summary><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div></details><small id="ver"></small></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
@@ -670,7 +670,7 @@ function showUpdate(v){
   btn.onclick=async()=>{
     if(busy){msg.textContent='Đang lưu dữ liệu, hãy đợi vài giây rồi bấm lại.';return}
     btn.disabled=true;btn.textContent='Đang tải bản mới…';
-    try{await Promise.all([location.pathname,'index.html','excel.js?v='+v.version,'report.js?v='+v.version,'labels.js?v='+v.version,'ui.css?v='+v.version,'ui.js?v='+v.version,'ui-premium.js?v='+v.version,'ui-premium.css?v='+v.version,'firebase-config.js','version.json','kho.js?v='+v.version,'theme.css?v='+v.version,'kho/index.html','auth.js?v='+v.version].map(async u=>{if(!(await fetch(u,{cache:'reload'})).ok)throw 0}));
+    try{await Promise.all([location.pathname,'index.html','excel.js?v='+v.version,'report.js?v='+v.version,'labels.js?v='+v.version,'ui.css?v='+v.version,'topbar.css?v='+v.version,'topbar.js?v='+v.version,'ui.js?v='+v.version,'ui-premium.js?v='+v.version,'ui-premium.css?v='+v.version,'firebase-config.js','version.json','kho.js?v='+v.version,'theme.css?v='+v.version,'kho/index.html','auth.js?v='+v.version].map(async u=>{if(!(await fetch(u,{cache:'reload'})).ok)throw 0}));
       tried(v.build);location.replace(location.pathname+'?v='+v.build)}
     catch(e){btn.disabled=false;btn.textContent='Thử lại';msg.textContent='Không tải được bản mới. Hãy kiểm tra mạng.'}
   };
@@ -685,4 +685,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 addEventListener('DOMContentLoaded',start);checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.0"></script><script src="auth.js?v=4.39.0"></script><script src="kho.js?v=4.39.0"></script></body></html>
+</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.0"></script><script src="auth.js?v=4.39.0"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.1"></script></body></html>

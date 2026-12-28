@@ -1,0 +1,58 @@
+/* Thanh tiêu đề dùng chung CCDC + Kho thành phẩm */
+@media screen{
+html body header.tb{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 20px;background:linear-gradient(180deg,#0f9d90,#0b867b);color:#fff;border:0;border-bottom:1px solid #086b62;box-shadow:0 4px 16px #064e4833}
+html body header.tb .crumb{flex:0 1 auto;min-width:150px}
+html body header.tb .crumb small,html body header.tb #title::before{display:block;font-size:11.5px;font-weight:500;letter-spacing:0;color:#c9f3ec}
+html body header.tb #title{margin:0;font-size:19px;line-height:1.25;font-weight:700;white-space:nowrap}
+html body header.tb.tb-kho #title::before{content:'AOMAGA Kho thành phẩm'}
+html body header.tb.tb-kho::before{width:42px;height:42px}
+html body header.tb button,html body header.tb #gh button,html body header.tb select{height:42px;min-height:42px;margin:0;border-radius:11px;border:1px solid #ffffff38;background:#ffffff1a;color:#fff;font:600 13px/1 inherit;font-family:inherit;box-shadow:none;cursor:pointer;transition:background .15s}
+html body header.tb button:hover,html body header.tb #gh button:hover,html body header.tb select:hover{background:#ffffff33}
+html body header.tb button:focus-visible,html body header.tb select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+html body header.tb>button:not(#back):not(#theme):not(.tb-user){width:42px;padding:0;font-size:18px}
+/* Chuyển phân hệ */
+.tb-switch{display:flex;flex:none;gap:3px;padding:3px;border-radius:13px;background:#04443d66}
+html body header.tb .tb-switch button{height:36px;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#d5f5f0;white-space:nowrap}
+html body header.tb .tb-switch button[aria-current]{background:#fff;color:#0b6e64;box-shadow:0 2px 6px #0003;cursor:default}
+body:has(#nav:empty) header#top .tb-switch{display:none}
+/* Ô tìm kiếm */
+html body header.tb #q{flex:1;min-width:160px;max-width:480px;height:42px;margin:0 auto;padding:0 40px;border:1px solid transparent;border-radius:12px;color:#0f172a;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px center}
+html body header.tb #q:focus{outline:0;box-shadow:0 0 0 3px #99f6e4}
+html body header.tb #clock{display:none}
+.tb-space{flex:1}
+.tb-clock{flex:none;text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
+.tb-clock b{display:block;font-size:15px}.tb-clock span{font-size:11px;color:#c9f3ec}
+/* Trạng thái đồng bộ: chấm xanh, vàng, đỏ */
+html body header.tb #gsync svg{display:none}
+html body header.tb #gsync::before,html body header.tb #sy::before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#6ee7b7;box-shadow:0 0 0 3px #6ee7b740}
+html body header.tb #gsync.warn::before,html body header.tb #sy.warn::before{background:#f59e0b}
+html body header.tb #gsync.bad::before,html body header.tb #sy.bad::before{background:#ef4444}
+html body header.tb #sy{display:flex;align-items:center;gap:9px;max-width:190px;font-size:12px!important;line-height:1.3;color:#fff!important}
+html body header.tb #sy:empty{display:none}
+/* Nút riêng của Kho */
+html body header.tb #back{order:-1;width:auto;padding:0 12px 0 9px;font-size:0;margin:0!important}
+html body header.tb #back::before{content:'‹';font-size:24px;line-height:1}
+html body header.tb #back::after{content:'Trang trước';font-size:13px;margin-left:6px}
+html body header.tb.tb-kho::before{order:-2}
+html body header.tb #back:disabled{opacity:.4;cursor:default}
+html body header.tb #theme{width:42px;padding:0;font-size:0}
+html body header.tb #theme::before{content:'☀';font-size:18px;margin:0}
+html[data-l] body header.tb #theme::before{content:'☾'}
+html body header.tb #wh{width:auto;max-width:210px;padding:0 12px}
+html body header.tb #wh option{color:#0f172a;background:#fff}
+html body header.tb .tb-user{padding:0 14px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+}
+@media screen and (max-width:1100px){.tb-clock{display:none}html body header.tb #back::after{content:none}}
+@media screen and (max-width:800px){
+html body header.tb{flex-wrap:wrap;gap:8px;min-height:0;padding:8px 12px}
+html body header.tb .crumb,html body header.tb.tb-kho #title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body header.tb .tb-switch{order:2;flex:1 1 100%}
+html body header.tb .tb-switch button{flex:1}
+html body header.tb #q{order:3;flex-basis:100%;max-width:none}
+html body header.tb #wh{order:3;flex:1 1 100%;max-width:none}
+html body header.tb.tb-kho::before{display:none}
+html body header.tb #sy{max-width:14px;overflow:hidden;white-space:nowrap}
+html body header.tb .tb-user,.tb-space{display:none}
+}
+@media screen and (min-width:801px){html body header.tb #wh{order:1}html body header.tb.tb-kho>.tb-space,html body header.tb #sy,html body header.tb.tb-kho>.tb-clock,html body header.tb #theme,html body header.tb .tb-user{order:1}}
+@media screen and (max-width:800px){html body header.tb #sy,html body header.tb #theme{order:1}}
