@@ -170,8 +170,13 @@ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))g.fillRect(o+j*m,50+i*
 g.textAlign='center';font(30);g.fillText(b.id,x+482,300,220)}
 return c.toDataURL()}
 function xemTem(id){const d=document.createElement('div');d.id='xem';d.innerHTML=`<img alt="Tem ${id}" src="${row(box(id))}"><button>Đóng</button>`;d.onclick=e=>{if(e.target.tagName!=='IMG')d.remove()};document.body.append(d)}
-async function printBoxes(ids,sl={}){if(!ids.length)return alert('Chọn kiện cần in');if(SY&&SY.dangGui())return alert('Đang gửi dữ liệu. Đợi "Đã đồng bộ" rồi in.');if(!window.qrcode)return alert('Cần có mạng để tạo QR');const n=Math.max(1,parseInt(prompt('Số bản in mỗi kiện (1 bản = 1 hàng 2 tem)','1'))||0);
-$('print').innerHTML=ids.flatMap(i=>Array(n).fill(row(box(i),undefined,sl[i]))).map(u=>`<img src="${u}">`).join('');await Promise.all([...$('print').children].map(i=>i.decode()));print()}
+let dangTao=false;
+async function printBoxes(ids,sl={}){if(!ids.length)return alert('Chọn kiện cần in');if(dangTao)return;if(SY&&SY.dangGui())return alert('Đang gửi dữ liệu. Đợi "Đã đồng bộ" rồi in.');if(!window.qrcode)return alert('Cần có mạng để tạo QR');const n=Math.max(1,parseInt(prompt('Số bản in mỗi kiện (1 bản = 1 hàng 2 tem)','1'))||0);
+/* tạo và nạp từng tem một: giải mã cùng lúc hàng trăm ảnh sẽ hết bộ nhớ và không in được */
+dangTao=true;const o=$('print'),cho=document.createElement('div');cho.style.cssText='position:fixed;inset:0;z-index:999;display:grid;place-content:center;background:#000a;color:#fff;font-size:20px';document.body.append(cho);
+try{o.textContent='';for(let i=0;i<ids.length;i++){if(i%10===0){cho.textContent=`Đang tạo tem ${i+1}/${ids.length}…`;await new Promise(r=>setTimeout(r))}
+const u=row(box(ids[i]),undefined,sl[ids[i]]);for(let k=0;k<n;k++){const im=new Image,xong=new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(Error('Không tạo được ảnh tem '+ids[i]))});im.src=u;o.append(im);await xong}}
+cho.remove();print()}catch(e){o.textContent='';alert('Không in được: '+e.message)}finally{cho.remove();dangTao=false}}
 function csv(el){if(!window.XLSX)return alert('Cần có mạng để xuất Excel');const t=(el&&el.querySelector?el:$('m')).querySelector('table');
 const data=[...t.rows].map(r=>[...r.cells].map(c=>{if(c.dataset.so!==undefined)return Number(c.dataset.so);const n=c.cloneNode(true);n.querySelectorAll('button').forEach(b=>b.remove());const v=n.textContent.trim();return v!==''&&String(Number(v))===v?Number(v):v}));
 const w=XLSX.utils.book_new(),sh=XLSX.utils.aoa_to_sheet(data);sh['!cols']=data[0].map((_,i)=>({wch:Math.min(45,Math.max(10,...data.map(r=>String(r[i]??'').length+2)))}));
@@ -362,7 +367,7 @@ IC['Đơn hàng']='M5 3h14v18H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z';
 const chon=document.createElement('select');chon.id='wh';chon.innerHTML=Object.entries(KHO).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');chon.value=WH;
 chon.onchange=()=>{tatCa=chon.value==='all';if(tatCa)return go(tab);WH=chon.value;try{localStorage.khoW=WH}catch(e){}cart=[];go(tab)};$('title').after(chon);khoDau(tab);
 /* CẬP NHẬT: tải lại bản mới từ máy chủ, không cần xóa app. Đổi PB mỗi lần phát hành */
-const PB='28/12 - 07';
+const PB='28/12 - 08';
 async function capNhat(){if(SY&&SY.dangGui())return alert('Đang gửi dữ liệu. Đợi "Đã đồng bộ" rồi cập nhật.');if(cart.length&&!confirm('Đang có hàng chờ xuất chưa xác nhận, cập nhật sẽ mất. Tiếp tục?'))return;
 try{const r=await fetch(location.href,{cache:'reload'});if(!r.ok)throw 0;location.reload()}catch(e){alert('Không tải được bản mới. Kiểm tra mạng rồi thử lại.')}}
 /* mở lại app thì tự xem máy chủ có bản mới chưa */
