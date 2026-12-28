@@ -3,12 +3,12 @@
 const $=id=>document.getElementById(id);
 const make=(h)=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstChild};
 const icons=()=>window.lucide&&lucide.createIcons();
-const gh=make('<div id="gh"><button id="gsync" title="Đồng bộ lại"><i data-lucide="refresh-cw"></i><span></span></button><button id="gbell" title="Kiểm tra cập nhật" aria-label="Thông báo cập nhật"><i data-lucide="bell"></i></button><button id="guser" title="Tài khoản"><i data-lucide="user-round"></i><span></span></button></div>');
+const gh=make('<div id="gh"><button id="gsync" title="Đồng bộ lại"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5M3 12a9 9 0 0 1 15-6.7L21 8m0-5v5h-5"/></svg><span></span></button><button id="gbell" title="Kiểm tra cập nhật" aria-label="Kiểm tra cập nhật"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button><button id="guser" title="Tài khoản"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM4 21a8 8 0 0 1 16 0"/></svg><span></span></button></div>');
 $('top').append(gh);
 $('gsync').onclick=()=>{if(window.firebase?.apps.length){firebase.database().goOffline();firebase.database().goOnline()}};
 $('gbell').onclick=()=>window.checkUpdate?.(true);
 // Tài khoản: mở sidebar, nơi có Đăng xuất và Sao lưu
-$('guser').onclick=()=>document.body.classList[innerWidth>800?'remove':'add'](innerWidth>800?'mini':'open');
+$('guser').onclick=()=>void(document.querySelector('#side .acct')?.setAttribute('open',''))||document.body.classList[innerWidth>800?'remove':'add'](innerWidth>800?'mini':'open');
 const copy=()=>{
   const s=$('st'),b=$('gsync');b.querySelector('span').textContent=s.textContent||'Chưa kết nối';
   b.className=/Lỗi|Mất/.test(s.textContent)?'bad':/Đang|Chờ|^$/.test(s.textContent)?'warn':'';
