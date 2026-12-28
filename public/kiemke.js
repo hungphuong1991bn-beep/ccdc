@@ -9,7 +9,7 @@ const state=x=>!db.kk[x.code]?'thieu':db.kk[x.code].actual===book(x)?'khop':'lec
 const paint=()=>{if(tab===6)render()};
 const form=()=>{const x=db.lots[cur];if(!x)return'';return `<div class="box"><b>${esc(x.name)}</b><p>${esc(cur)} · ${esc(x.loc||'chưa có vị trí')}</p>
 <div class="row"><label class="fld"><span>Số đếm được (${esc(x.unit)})</span><input id="kpt" inputmode="decimal" placeholder="Ví dụ 12×24+5" autocomplete="off" value="${esc(draft.e||'')}"></label><label class="fld"><span>Số tem kiểm kê</span><input id="kst" autocomplete="off" value="${esc(draft.tem??db.kk[cur]?.tem??'')}"></label></div>
-<div class="row">${['×','÷','+','−','(',')'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<b id="kbang"></b></div>
+<div class="kkeys">${['×','÷','+','−','(',')'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<b id="kbang"></b></div>
 <div class="row"><button class="go" id="kxn">Xác nhận</button><button id="kbo">Bỏ qua</button></div></div>`};
 views[6]=()=>{setTimeout(bind);const all=list(),n=s=>all.filter(x=>state(x)===s).length,done=all.length-n('thieu'),t=tt(),see=show&&boss();
 return `<div id="kkv"><div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button id="kmo">Đếm</button><button class="go" id="kquet">Quét QR</button></div><p role="status">${esc(msg)}</p></div>${form()}
