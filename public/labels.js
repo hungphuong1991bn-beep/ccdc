@@ -437,7 +437,7 @@ function openEdit(code){
 function delInfo(code){
   const x=db.lots[code],logs=db.log.filter(l=>l.code===code),tx=logs.filter(l=>!['Nhập','Tồn đầu kỳ','Sửa'].includes(l.type));
   const kinds={};tx.forEach(l=>kinds[l.type]=(kinds[l.type]||0)+1);
-  return {x,logs,tx,kinds,used:x.out?x.out.left:0,kk:!!db.kk[code],kids:allLots().filter(l=>l.parent===code),
+  return {x,logs,tx,kinds,used:x.out?x.out.left:0,kk:!!db.kk[code]&&db.dot?.s?.tt!=='duyet',kids:allLots().filter(l=>l.parent===code),
     ret:logs.filter(l=>l.type==='Trả').length,mov:logs.filter(l=>l.type==='Điều chuyển').length};
 }
 function openDelete(code){

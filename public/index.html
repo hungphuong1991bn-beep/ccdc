@@ -141,7 +141,7 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê','Nhập xuất tồn'];
 let db={lots:{},log:[],kk:{}},tab=0,sel='',cam=null;
 // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (Project settings > Your apps > Web)
-const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.39.0';
+const firebaseConfig=window.FB||{},APP_BUILD=0,APP_VERSION='4.40.0';
 let mustUpdate=false;
 let role='',me='',old=null,openMode=false,lastMade='',SQ='',SN='',SD=false,SU=false;
 const picked=new Set();
@@ -155,7 +155,7 @@ const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x
 // Gộp thay đổi của máy này lên dữ liệu mới nhất; trả undefined nếu cùng một tem/số đếm đã bị người khác sửa
 function merge(base,mine,cur){
   const out=JSON.parse(JSON.stringify(cur));
-  for(const part of ['lots','kk']){const b=base[part]||{},m=mine[part]||{};out[part]=out[part]||{};
+  for(const part of ['lots','kk','dot']){const b=base[part]||{},m=mine[part]||{};out[part]=out[part]||{};
     for(const k of new Set([...Object.keys(b),...Object.keys(m)])){
       if(stable(b[k])===stable(m[k]))continue;
       if(stable(out[part][k])!==stable(b[k]))return;
@@ -337,7 +337,7 @@ function pickAll(on){stockRows().filter(printable).forEach(x=>on?picked.add(x.co
 document.addEventListener('change',e=>{const t=e.target;if(t.classList?.contains('pick'))t.checked?picked.add(t.value):picked.delete(t.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const c=b.dataset.c;
   ({prev:()=>openStudio([c]),edit:()=>openEdit(c),del:()=>openDelete(c)})[b.dataset.act]?.()});
-const kkRows=()=>Object.values(db.lots).filter(x=>x.qty>0||db.kk[x.code]).map(x=>{const k=db.kk[x.code];
+const kkRows=()=>Object.values(db.lots).filter(x=>(x.qty>0||db.kk[x.code])&&!db.dot?.s?.made?.includes(x.code)).map(x=>{const k=db.kk[x.code];
   return [x.code,x.name,x.loc,k?k.book:x.qty,k?k.actual:'Chưa đếm',k?+(k.actual-k.book).toFixed(3):'']});
 async function count(){
   if(!ready())return;
@@ -561,7 +561,7 @@ function printTags(list){openStudio(list||[...picked])}
 function refresh(){const keep=[...document.querySelectorAll('#app input[id]:not([type=file]),#app select[id]')].map(e=>[e.id,e.value]),f=document.activeElement?.id,c=sel;[...picked].forEach(c=>{if(!printable(db.lots[c]))picked.delete(c)});
       render();if(tab===1&&c)pick(c);keep.forEach(([i,x])=>{if($(i))$(i).value=x});if($('lf'))filterLog($('lf').value.toLowerCase());if(f&&$(f))$(f).focus();if(typeof psRefresh==='function')psRefresh()}
 function listen(){
-    ref.on('value',s=>{const v=s.val()||{};db={lots:v.lots||{},log:v.log||[],kk:v.kk||{},ver:v.ver||0};snap=JSON.stringify(db);if(cam){stale=true;return}
+    ref.on('value',s=>{const v=s.val()||{};db={lots:v.lots||{},log:v.log||[],kk:v.kk||{},dot:v.dot||{},ver:v.ver||0};snap=JSON.stringify(db);if(cam){stale=true;return}
       // giữ dữ liệu đang nhập khi thiết bị khác cập nhật
       refresh();status('Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN'))},e=>alert('Không đọc được dữ liệu: '+e.message));
 }
@@ -685,4 +685,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 addEventListener('DOMContentLoaded',start);checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.2"></script><script src="auth.js?v=4.39.3"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.3"></script></body></html>
+</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.2"></script><script src="auth.js?v=4.39.3"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.3"></script><script src="kiemke.js?v=4.40.0"></script></body></html>

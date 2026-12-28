@@ -170,7 +170,7 @@ window.fixQty=code=>{
 const app=document.getElementById('app');
 function kiemKe(){
   const wrap=app.querySelector('.wrap');
-  if(!wrap||document.getElementById('gkk'))return;
+  if(!wrap||document.getElementById('gkk')||document.getElementById('kkv'))return;
   const rows=[...wrap.querySelectorAll('tr')].slice(1).filter(r=>r.cells.length>=6);
   rows.forEach(r=>{
     const diff=r.cells[5].textContent.trim(),st=diff===''?'no':diff==='0'?'ok':'ng';
