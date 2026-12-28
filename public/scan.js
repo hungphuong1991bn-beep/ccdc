@@ -11,21 +11,28 @@ document.head.append(st);
 let d=null;
 let det=null;try{if(window.BarcodeDetector)det=new BarcodeDetector({formats:['qr_code']})}catch(e){}
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-async function decode(src,sx,sy,sw,sh,size){
- const r=Math.min(1,size/Math.max(sw,sh));cv.width=sw*r;cv.height=sh*r;cx.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
- if(det)try{const a=await det.detect(cv);if(a[0])return a[0].rawValue}catch(e){det=null}
- if(window.jsQR){const i=cx.getImageData(0,0,cv.width,cv.height);return jsQR(i.data,i.width,i.height)?.data}}
+async function decode(src,sx,sy,sw,sh,size,inv='dontInvert'){
+ const r=Math.min(1,size/Math.max(sw,sh));cv.width=Math.round(sw*r);cv.height=Math.round(sh*r);cx.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ if(window.jsQR){const i=cx.getImageData(0,0,cv.width,cv.height),q=jsQR(i.data,i.width,i.height,{inversionAttempts:inv});if(q?.data)return q.data}
+ if(det)try{const a=await det.detect(cv);if(a[0])return a[0].rawValue}catch(e){det=null}}
+// Một lượt quét khung hình: máy có bộ đọc sẵn thì đọc cả hình; jsQR luân phiên 3 vùng (giữa, toàn khung, phóng giữa)
+async function frame(v,n){
+ if(det)try{const a=await det.detect(v);if(a[0])return a[0].rawValue;if(n%4!==3)return}catch(e){det=null}
+ const W=v.videoWidth,H=v.videoHeight,[f,size]=[[.75,640],[1,1100],[.45,640]][n%3];
+ if(f===1)return decode(v,0,0,W,H,size);
+ const c=Math.min(W,H)*f;return decode(v,(W-c)/2,(H-c)/2,c,c,size)}
 window.quetQR=onText=>{
- if(d)return;
+ if(d?.isConnected)return;
  d=document.createElement('dialog');d.className='qs';
  d.innerHTML=`<div class="qs-w"><div class="qs-h"><b>Quét mã QR</b><button data-x="close" aria-label="Đóng">✕ Đóng</button></div><div class="qs-v"><video playsinline muted></video><div class="qs-k"></div><div class="qs-m" role="status">Đang mở camera…</div></div><div class="qs-f"><input type="range" class="qs-z" aria-label="Phóng to" hidden><div class="qs-r"><button data-x="torch" hidden>🔦 Đèn</button><button data-x="flip" hidden>🔄 Đổi camera</button><button data-x="img">🖼 Từ ảnh</button></div><div class="qs-r"><input type="text" placeholder="Hoặc gõ mã" enterkeyhint="go"><button data-x="ok" style="flex:none">OK</button></div><input type="file" accept="image/*" hidden></div></div>`;
  document.body.append(d);d.showModal();
  const me=d,$q=s=>me.querySelector(s),v=$q('video'),msg=$q('.qs-m'),file=$q('[type=file]'),text=$q('[type=text]'),zoom=$q('.qs-z');
- let stream=null,track=null,torch=false,cams=[],timer,dead=false;
- const off=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null};
+ let stream=null,track=null,torch=false,cams=[],timer,hint,dead=false,gen=0;
+ const off=()=>{gen++;clearTimeout(timer);clearTimeout(hint);stream?.getTracks().forEach(t=>t.stop());stream=null};
  const close=()=>{if(dead)return;dead=true;off();me.close();me.remove();d=null};
+ window.dongQR=close;
  const done=t=>{if(dead||!t)return;close();navigator.vibrate?.(80);onText(t)};
- async function loop(){if(dead||!stream)return;if(v.videoWidth){const s=Math.min(v.videoWidth,v.videoHeight)*.8;const t=await decode(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,720);if(t)return done(t)}timer=setTimeout(loop,120)}
+ async function loop(g,n){if(dead||g!==gen)return;let t;try{if(v.readyState>=2&&v.videoWidth)t=await frame(v,n++)}catch(e){}if(dead||g!==gen)return;if(t)return done(t);timer=setTimeout(loop,25,g,n)}
  async function open(id){off();
   try{if(!navigator.mediaDevices?.getUserMedia)throw Error('NotAllowed');
    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}}),width:{ideal:1920},height:{ideal:1080}}});
@@ -34,7 +41,7 @@ window.quetQR=onText=>{
    const c=track.getCapabilities?.()||{};
    if(c.focusMode?.includes('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
    $q('[data-x=torch]').hidden=!c.torch;torch=false;zoom.hidden=!c.zoom;if(c.zoom){zoom.min=c.zoom.min;zoom.max=Math.min(c.zoom.max,6);zoom.step=c.zoom.step||.1;zoom.value=track.getSettings().zoom||c.zoom.min}
-   cams=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');$q('[data-x=flip]').hidden=cams.length<2;loop();
+   cams=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');$q('[data-x=flip]').hidden=cams.length<2;loop(gen,0);hint=setTimeout(()=>msg.textContent='Chưa đọc được: giữ yên, đưa tem gần hơn, đủ sáng và tránh bóng loá',6000);
   }catch(e){if(id){try{localStorage.removeItem('qs_cam')}catch(x){}return open()}msg.textContent=(window.camError?.(e)||'Không mở được camera')+' Bạn vẫn có thể chọn ảnh hoặc gõ mã.'}}
  me.onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;
   if(x==='close')close();else if(x==='img')file.click();else if(x==='ok')done(text.value.trim());
@@ -42,13 +49,24 @@ window.quetQR=onText=>{
   else if(x==='flip'){const i=cams.findIndex(c=>c.deviceId===track.getSettings().deviceId),n=cams[(i+1)%cams.length].deviceId;try{localStorage.setItem('qs_cam',n)}catch(e){}open(n)}};
  zoom.oninput=()=>track.applyConstraints({advanced:[{zoom:+zoom.value}]}).catch(()=>{});
  text.onkeydown=e=>{if(e.key==='Enter')done(text.value.trim())};
- file.onchange=async()=>{if(!file.files[0])return;try{const b=await createImageBitmap(file.files[0]),t=await decode(b,0,0,b.width,b.height,1600);if(t)done(t);else msg.textContent='Ảnh không đọc được QR, hãy chụp gần và rõ hơn'}catch(e){msg.textContent='Không mở được ảnh'}};
+ file.onchange=async()=>{if(!file.files[0])return;try{const b=await createImageBitmap(file.files[0]),t=await decode(b,0,0,b.width,b.height,1600,'attemptBoth');if(t)done(t);else msg.textContent='Ảnh không đọc được QR, hãy chụp gần và rõ hơn'}catch(e){msg.textContent='Không mở được ảnh'}};
  me.oncancel=e=>{e.preventDefault();close()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)close()},{once:true});
  let saved;try{saved=localStorage.getItem('qs_cam')}catch(e){}open(saved);
 };
 // CCDC: dùng cửa sổ mới cho mọi nút camera
-window.camera=(target='scan')=>quetQR(t=>{camGot(t,target);if(target==='scan')document.getElementById('info')?.scrollIntoView({block:'start'});else openCalc()});
+if(!document.getElementById('top'))return; // Kho thành phẩm chỉ cần cửa sổ quét
+window.camera=(target='scan')=>quetQR(t=>{
+ camGot(t,target);
+ if(target==='scan')return document.getElementById('info')?.scrollIntoView({block:'start'});
+ const {code}=parse(t),x=db.lots[code];
+ if(!x||!(x.qty>0)){window.kkQuet=false;return alert('Đã quét được "'+t+'" nhưng tem không tồn tại, đã xuất hoặc hết hiệu lực')}
+ document.getElementById('kcode').value=code;
+ let p=document.getElementById('kinfo');
+ if(!p){p=Object.assign(document.createElement('p'),{id:'kinfo'});p.setAttribute('role','status');document.getElementById('reader').before(p)}
+ p.textContent=`Đã nhận ${code}: ${x.name}, sổ sách ${fmtQty(x.qty)} ${x.unit}${x.loc?', vị trí '+x.loc:''}${db.kk[code]?' (đã đếm '+fmtQty(db.kk[code].actual)+')':''}`;
+ window.kkQuet=true;openCalc();
+});
 // Điện thoại: vào màn Xử lý tem là mở cửa sổ quét
 document.addEventListener('click',e=>{if(!matchMedia('(pointer:coarse)').matches)return;const b=e.target.closest('#nav button,#bar button,.hero button,#fg [data-a=v]');if(!b)return;
  const fg=b.closest('#fg');if(fg?b.dataset.id==='xl':b.textContent.includes('Xử lý tem'))setTimeout(()=>fg?fg.querySelector('[data-a=cam]')?.click():camera('scan'))},true);

@@ -152,13 +152,8 @@ const table=(h,rows)=>`<div class="t"><table><tr>${h.map(x=>`<th>${x}</th>`).joi
 const opts=all=>(all?'<option value="">Tất cả sản phẩm</option>':'')+D.p.map(p=>`<option value="${esc(p.c)}">${esc(p.c)} - ${esc(p.n)}</option>`).join('');
 const scanner=()=>`<div class="r"><input id="code" placeholder="Quét hoặc gõ mã kiện, Enter"><label>Chụp QR <input type="file" accept="image/*" capture="environment" id="cam"></label><button id="live">Quét bằng camera</button></div><video id="vid" playsinline muted hidden style="width:100%;max-width:420px"></video>`;
 let cs=null;
-function stopCam(){if(cs)cs.getTracks().forEach(t=>t.stop());cs=null;const v=$('vid');if(v)v.hidden=true;const b=$('live');if(b)b.textContent='Quét bằng camera'}
-async function startCam(fn){if(!window.jsQR)return alert('Cần có mạng để quét QR');let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){return alert('Không mở được camera. Hãy cho phép quyền camera; trên điện thoại app cần chạy qua địa chỉ https.')}
-const v=$('vid');if(!v||cs){st.getTracks().forEach(t=>t.stop());return}cs=st;v.srcObject=st;v.hidden=false;v.play().catch(()=>{});$('live').textContent='Tắt camera';
-const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});let last='',seen=0;
-const tick=()=>{if(cs!==st)return;if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;g.drawImage(v,0,0);const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);
-if(q&&q.data){const again=q.data===last&&Date.now()-seen<2000;last=q.data;if(!again){if(box(q.data)){navigator.vibrate&&navigator.vibrate(100);v.style.outline='6px solid #1a9c5b';setTimeout(()=>v.style.outline='',500);stopCam();fn(q.data)}else alert('Không có kiện '+q.data)}seen=Date.now()}}
-setTimeout(tick,200)};tick()}
+function stopCam(){window.dongQR?.();if(cs)cs.getTracks().forEach(t=>t.stop());cs=null;const v=$('vid');if(v)v.hidden=true;const b=$('live');if(b)b.textContent='Quét bằng camera'}
+function startCam(fn){if(!window.quetQR)return alert('Chưa tải được trình quét, hãy tải lại trang');quetQR(t=>{const id=t.trim().split('|')[0];if(box(id))fn(id);else alert('Không có kiện '+id)})}
 function bindScan(fn){const o=$('code'),w=document.createElement('span');w.style.cssText='display:inline-block;max-width:100%';o.replaceWith(w);w.append(o);o.autocomplete='off';goiY(o,goiKien,()=>o.onkeydown({key:'Enter',target:o}));$('live').onclick=()=>cs?stopCam():startCam(fn);$('code').onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim();e.target.value='';if(!box(v))return alert('Không có kiện '+v);fn(v)}};
 $('cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image;im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const q=window.jsQR&&jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);URL.revokeObjectURL(im.src);e.target.value='';q&&box(q.data)?fn(q.data):alert('Không đọc được QR, chụp gần và rõ hơn')};im.src=URL.createObjectURL(f)}}
 
@@ -539,4 +534,4 @@ go('Tổng quan');if(FB.databaseURL)dongBo();else alert('Thiếu cấu hình Fir
 /* chạm ra ngoài để đóng menu */
 addEventListener('click',e=>{const n=document.getElementById('nav');if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');e.preventDefault();e.stopPropagation()}},true);
 </script>
-<link rel="stylesheet" href="../topbar.css?v=4.39.1"><script src="../topbar.js?v=4.39.1"></script></body></html>
+<link rel="stylesheet" href="../topbar.css?v=4.39.1"><script src="../scan.js?v=4.39.2"></script><script src="../topbar.js?v=4.39.1"></script></body></html>

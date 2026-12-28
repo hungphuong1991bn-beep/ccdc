@@ -344,7 +344,7 @@ async function count(){
   const x=db.lots[parse(val('kcode')).code],q=Number(val('kqty'));
   if(!x||!(x.qty>0))return alert('Tem không tồn tại, đã xuất hoặc đã hết hiệu lực');
   if(val('kqty')===''||!(q>=0))return alert('Nhập số đếm thực tế (từ 0 trở lên)');
-  db.kk[x.code]={actual:q,book:x.qty};if(await save()){render();$('kcode').focus()}
+  db.kk[x.code]={actual:q,book:x.qty};if(await save()){$('kcode').value='';$('kqty').value='';render();$('kcode').focus();if(window.kkQuet){window.kkQuet=false;camera('kcode')}}
 }
 async function closeKK(){
   if(!ready())return;
@@ -685,4 +685,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 addEventListener('DOMContentLoaded',start);checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.0"></script><script src="auth.js?v=4.39.0"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.1"></script></body></html>
+</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.2"></script><script src="auth.js?v=4.39.0"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.2"></script></body></html>

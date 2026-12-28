@@ -5,7 +5,7 @@ const css=document.createElement('style');css.textContent=`#kho{position:fixed;i
 #kho .bar button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #ffffff40;background:transparent;color:#fff}#kho iframe{flex:1;border:0;width:100%}`;document.head.append(css);
 const close=()=>{try{frame.contentWindow.stopCam?.()}catch(e){}box.hidden=true};
 const make=()=>{if(box)return;box=document.createElement('div');box.id='kho';
-box.innerHTML='<div class="bar"><b>AOMAGA</b><button data-x>Về CCDC</button></div><iframe title="Kho thành phẩm" allow="camera; fullscreen" src="kho/index.html?v=4.39.1"></iframe>';
+box.innerHTML='<div class="bar"><b>AOMAGA</b><button data-x>Về CCDC</button></div><iframe title="Kho thành phẩm" allow="camera; fullscreen" src="kho/index.html?v=4.39.2"></iframe>';
 frame=box.querySelector('iframe');box.querySelector('[data-x]').onclick=close;box.hidden=true;frame.onload=()=>{try{box.classList.toggle('ok',!!frame.contentDocument.querySelector('header.tb'))}catch(e){box.classList.remove('ok')}};document.body.append(box)};
 const open=()=>{make();box.hidden=false};window.khoMo=open;window.khoDong=()=>box&&close();
 const fab=document.createElement('button');fab.innerHTML='<i data-lucide="warehouse"></i><span>Kho thành phẩm</span>';fab.onclick=()=>{document.body.classList.remove('open');open()};
