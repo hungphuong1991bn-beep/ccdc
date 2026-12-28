@@ -92,7 +92,24 @@ body[data-q=kk] label:has(#so){display:none}#cho{position:fixed;left:0;right:0;t
 .goiy{max-height:260px;overflow:auto;border:1px solid #0d948866;border-radius:10px;margin-top:4px;text-align:left;width:100%}.goiy div{padding:8px 12px;cursor:pointer;font-size:13px}.goiy div:hover{background:#0d948822}
 #cn::after{content:attr(data-pb);margin-left:auto;font-size:11px;opacity:.65}
 #moi{position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:35;background:#b45309;color:#fff;font-weight:700}
-</style><style>#dx,#dx2{display:none}</style></head><body><nav id="nav"></nav><header><h1 id="title"></h1><button id="back" title="Phím tắt: Esc" disabled style="margin-right:12px">← Quay lại</button><button id="theme">Sáng / Tối</button></header><span id="sy"></span><main id="m"></main><div id="print"></div>
+</style><style>#dx,#dx2{display:none}</style><style>
+.cvt{display:grid;gap:14px;max-width:1100px}
+.cvt section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.cvt h3{margin:0 0 10px;font-size:14px}
+.cvt #vtm{width:100%;max-width:360px}
+.cvt .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:start;margin:0}
+.cvt .r>span{position:relative;display:block!important;min-width:0}
+.cvt #code{width:100%;min-height:48px}
+.cvt .goiy{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);box-shadow:0 12px 30px #0f172a26}
+.cvt .r label{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:0 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500;color:var(--ink)}
+.cvt .r label:focus-within{outline:2px solid #0d9488}
+.cvt #cam{position:absolute;width:1px;height:1px;opacity:0}
+.cvt #live{min-height:48px;margin:0;white-space:nowrap}
+.cvt video{max-width:100%;border-radius:12px;margin-top:10px}
+.cvt-empty{margin:0;padding:22px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.cvt-end{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.cvt-end p{margin:0}.cvt-end button{margin-left:auto;min-width:180px}
+@media(max-width:700px){.cvt .r{grid-template-columns:1fr 1fr}.cvt .r>span{grid-column:1/-1}.cvt-end{flex-direction:column;align-items:stretch}}
+</style></head><body><nav id="nav"></nav><header><h1 id="title"></h1><button id="back" title="Phím tắt: Esc" disabled style="margin-right:12px">← Quay lại</button><button id="theme">Sáng / Tối</button></header><span id="sy"></span><main id="m"></main><div id="print"></div>
 <script>
 const $=i=>document.getElementById(i),KEY='khoTP2_ccdc';
 const KHO={btp:'BTP chờ nắp đầu mũ',gc:'TP thuê GC',tp:'TP CAP',tl:'Trả lại',ng:'NG'};let WH='tp',tatCa=false;const trong=w=>tatCa||w===WH;try{WH=KHO[localStorage.khoW]?localStorage.khoW:'tp'}catch(e){}
@@ -288,11 +305,11 @@ if(stock(ma)[0]>0&&g.w!==w){const pre=today().slice(2).replace(/-/g,'')+'-';id=p
 D.x.push({t:'R',b:id,tu:ma,w,q,kg:q===max?r3(x.kg-da):r3(x.kg*q/x.q),d:today(),goc:k,note:`${tra1?'Khách trả':'Hủy xuất'} phiếu ${x.ph}. ${ly}`});if(id!==ma)alert('Hàng trả được tạo tem mới '+id+'. Vào Tồn kho của kho đó để in.');save();draw()};
 ['ty','a','z','s'].forEach(i=>$(i).oninput=draw);draw();$('ex').onclick=csv},
 'Chuyển vị trí'(){let ds=[];
-$('m').innerHTML=`<div class="r"><input id="moi" placeholder="Vị trí mới, ví dụ A-02-3"></div>${scanner()}<div id="o"></div><div class="r"><button class="p" id="ok">Chuyển</button></div><p id="kq"></p>`;
-const draw=()=>{$('o').innerHTML=table(['Mã kiện','Mã TP','Tên','Vị trí hiện tại',''],ds.map(id=>{const b=box(id);return[id,esc(b.p),esc(prod(b.p).n),esc(b.v||'(chưa có)'),`<button data-bo="${id}">Bỏ</button>`]}))};draw();
+$('m').innerHTML=`<div class="cvt"><section><h3>1. Chọn vị trí mới</h3><input id="vtm" aria-label="Vị trí mới" placeholder="Ví dụ A-02-3" autocomplete="off"></section><section><h3>2. Quét hoặc tìm kiện cần chuyển</h3>${scanner()}</section><section><h3>Kiện sẽ chuyển</h3><div id="o"></div><div class="cvt-end"><p id="kq" role="status"></p><button class="p" id="ok">Chuyển vị trí</button></div></section></div>`;
+const draw=()=>{$('ok').textContent=ds.length?`Chuyển ${ds.length} kiện`:'Chuyển vị trí';$('o').innerHTML=!ds.length?'<p class="cvt-empty">Chưa có kiện nào. Quét QR hoặc gõ mã kiện ở ô phía trên.</p>':table(['Mã kiện','Mã TP','Tên','Vị trí hiện tại',''],ds.map(id=>{const b=box(id);return[id,esc(b.p),esc(prod(b.p).n),esc(b.v||'(chưa có)'),`<button data-bo="${id}">Bỏ</button>`]}))};draw();
 bindScan(id=>{if(box(id).w!==WH)return alert(`Kiện ${id} đang ở kho ${KHO[box(id).w]}`);if(stock(id)[0]<=0)return alert('Kiện đã hết hàng');if(!ds.includes(id))ds.push(id);$('kq').textContent='';draw()});
 $('o').onclick=e=>{const i=e.target.dataset.bo;if(i){ds=ds.filter(x=>x!==i);draw()}};
-$('ok').onclick=()=>{const v=$('moi').value.trim();if(!v||!ds.length)return alert('Nhập vị trí mới và quét ít nhất 1 kiện');let n=0;const ids=[];for(const id of ds){const b=box(id);if((b.v||'')===v)continue;ids.push(id);D.x.push({t:'V',b:id,q:0,kg:0,d:today(),note:`${b.v||'(chưa có)'} → ${v}`});b.v=v;n++}
+$('ok').onclick=()=>{const v=$('vtm').value.trim();if(!v||!ds.length)return alert('Nhập vị trí mới và quét ít nhất 1 kiện');let n=0;const ids=[];for(const id of ds){const b=box(id);if((b.v||'')===v)continue;ids.push(id);D.x.push({t:'V',b:id,q:0,kg:0,d:today(),note:`${b.v||'(chưa có)'} → ${v}`});b.v=v;n++}
 save();ds=[];draw();$('kq').innerHTML=`Đã chuyển ${n} kiện đến ${esc(v)}. ${n?'<button class="p" id="pv">In lại tem vị trí mới</button>':''}`;if(n)$('pv').onclick=()=>printBoxes(ids)}},
 'Chuyển kho'(){let ds=[];
 $('m').innerHTML=`<p>Đang xuất từ kho <b>${KHO[WH]}</b>. Chuyển nguyên kiện; muốn chuyển một phần thì tách tem ở trang Xuất trước.</p><div class="r">Đến kho <select id="den">${Object.entries(KHO).filter(([k])=>k!==WH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>${scanner()}<div id="o"></div><div class="r"><button class="p" id="ok">Chuyển kho</button></div><p id="kq"></p>`;
