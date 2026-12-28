@@ -57,7 +57,7 @@ function paint(box,d){
   let g='';
   if(d.stock){
     const max=nice(Math.max(1,...d.stock)),Y=v=>24+96-v/max*96,pts=d.stock.map((v,i)=>X(i)+','+Y(v)).join(' ');
-    g+=`<text x="0" y="12" class="bd-t">Tồn kho cuối ngày</text>${grid(max,24,96)}<polygon points="${X(0)},120 ${pts} ${X(n-1)},120" fill="#2563EB" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#2563EB" stroke-width="2.5"/>`;
+    g+=`<text x="0" y="12" class="bd-t">Tồn kho cuối ngày</text>${grid(max,24,96)}<polygon points="${X(0)},120 ${pts} ${X(n-1)},120" fill="#0d9488" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#0d9488" stroke-width="2.5"/>`;
   }else g+='<text x="0" y="60">Không đủ lịch sử để tính đường tồn kho</text>';
   const max=nice(Math.max(1,...d.in,...d.out)),bw=Math.max(1.5,Math.min(14,step*.36)),base=266;
   g+=`<text x="0" y="148" class="bd-t">Nhập và xuất trong ngày</text>${grid(max,166,100)}`;
@@ -73,11 +73,11 @@ function paint(box,d){
 }
 function lineChart(d){
   const sum=a=>a.reduce((x,y)=>x+y,0);
-  return `<div class="bd-sum">${[['Tổng nhập',sum(d.in),'#10B981'],['Tổng xuất',sum(d.out),'#F59E0B'],['Tồn hiện tại',d.stock?d.stock[d.stock.length-1]:null,'#2563EB']].map(([k,v,c])=>`<span style="border-color:${c}">${k}<b>${v===null?'—':fmt(v)}</b></span>`).join('')}</div><p class="bd-tip" aria-live="polite"></p><div class="bd-plot"></div>`;
+  return `<div class="bd-sum">${[['Tổng nhập',sum(d.in),'#10B981'],['Tổng xuất',sum(d.out),'#F59E0B'],['Tồn hiện tại',d.stock?d.stock[d.stock.length-1]:null,'#0d9488']].map(([k,v,c])=>`<span style="border-color:${c}">${k}<b>${v===null?'—':fmt(v)}</b></span>`).join('')}</div><p class="bd-tip" aria-live="polite"></p><div class="bd-plot"></div>`;
 }
 function donut(){
   const L=lots(),sum=f=>L.reduce((a,x)=>a+(f(x)||0),0),log=t=>db.log.reduce((a,l)=>a+(l.type===t?l.qty:0),0);
-  const P=[['Trong kho','#10B981',sum(x=>x.qty>0?x.qty:0)],['Đang sử dụng','#2563EB',sum(x=>x.out?.left)],['Hỏng','#F59E0B',log('Hỏng')],['Mất','#EF4444',log('Mất')],['Thanh lý','#94A3B8',log('Thanh lý')]];
+  const P=[['Trong kho','#10B981',sum(x=>x.qty>0?x.qty:0)],['Đang sử dụng','#0d9488',sum(x=>x.out?.left)],['Hỏng','#F59E0B',log('Hỏng')],['Mất','#EF4444',log('Mất')],['Thanh lý','#94A3B8',log('Thanh lý')]];
   const total=P.reduce((a,p)=>a+p[2],0);if(!total)return '<p class="empty">Chưa có dữ liệu</p>';
   let at=0;const arcs=P.map(([,c,v])=>{const p=v/total*100,h=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-at}"/>`;at+=p;return h}).join('');
   return `<div class="dn"><svg viewBox="0 0 42 42">${arcs}<text x="21" y="22.5" text-anchor="middle" style="font-size:4.5px;font-weight:700">${fmt(total)}</text></svg><ul>${P.map(([n,c,v])=>`<li><i style="background:${c}"></i>${n}<b>${fmt(v)} (${fmt(Math.round(v/total*1000)/10)}%)</b></li>`).join('')}</ul></div>`;
@@ -214,7 +214,7 @@ const tbl=(title,head,rows,go)=>`<section class="box"><header><h3>${title}</h3><
 views[0]=()=>{
   const L=lots(),stock=L.filter(x=>x.qty>0),out=L.filter(x=>x.out);
   const total=t=>db.log.reduce((a,l)=>a+(l.type===t?l.qty:0),0);
-  const kpi=[['Tồn kho',stock.reduce((a,x)=>a+x.qty,0),'#10B981',2],['Đang sử dụng',out.reduce((a,x)=>a+x.out.left,0),'#2563EB',5],['Loại CCDC',new Set(L.map(x=>x.name)).size,'#8B5CF6',3],['Lô chưa kiểm kê',stock.filter(x=>!db.kk[x.code]).length,'#F59E0B',6]];
+  const kpi=[['Tồn kho',stock.reduce((a,x)=>a+x.qty,0),'#10B981',2],['Đang sử dụng',out.reduce((a,x)=>a+x.out.left,0),'#0d9488',5],['Loại CCDC',new Set(L.map(x=>x.name)).size,'#8B5CF6',3],['Lô chưa kiểm kê',stock.filter(x=>!db.kk[x.code]).length,'#F59E0B',6]];
   const sub=[['Tổng tem',allLots().length],['Tem đang bàn giao',out.length],['Hỏng',total('Hỏng')],['Mất',total('Mất')],['Thanh lý',total('Thanh lý')]];
   return `<div class="d-head"><div><h3>Tổng quan công cụ dụng cụ</h3><small>${new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div><nav>${[[1,'Xử lý tem'],[6,'Kiểm kê'],[7,'Nhập xuất tồn']].map(([i,t])=>`<button onclick="tab=${i};sel='';render()">${t}</button>`).join('')}</nav></div>
 <div class="d-kpis">${kpi.map(([n,v,c,i])=>`<button class="box" style="--c:${c}" onclick="tab=${i};sel='';render()">${n}<b>${num(v)}</b></button>`).join('')}</div>

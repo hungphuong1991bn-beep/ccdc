@@ -1,21 +1,21 @@
 /* Enterprise Premium: chỉ cho màn hình, không ảnh hưởng tem in */
 @media screen{
-#side{background:linear-gradient(180deg,#101B33,#0B1428)}
+#side{background:linear-gradient(180deg,#12221f,#0B1428)}
 #side .brand .logo{width:44px;height:44px}#side .brand b{font-size:20px;letter-spacing:.03em}
 #nav button{min-height:46px!important;border-radius:8px!important;transition:background .15s}
-#side #nav button.on{background:#2563EB;box-shadow:0 6px 16px #2563eb55}
+#side #nav button.on{background:#0d9488;box-shadow:0 6px 16px #0d948855}
 #top{display:flex;align-items:center;gap:12px}#top #q{flex:1;max-width:480px;margin:0 auto}
 #gh{display:flex;align-items:center;gap:8px;margin-left:auto}
 #gh button{border-radius:999px;min-height:38px;display:flex;align-items:center;gap:6px}
-#gh svg{width:18px;height:18px}#gsync{color:#047857}#gsync.warn{color:#a96300}#gsync.bad{color:#b3261e}
+#gh svg{width:18px;height:18px}#gsync{color:color-mix(in srgb,#047857 45%,#fff)}#gsync.warn{color:color-mix(in srgb,#a96300 45%,#fff)}#gsync.bad{color:color-mix(in srgb,#b3261e 45%,#fff)}
 #gban{display:flex;gap:12px;align-items:center;padding:10px 14px;margin-bottom:16px;border:1px solid #3b82f655;border-radius:10px;background:#3b82f614}
 #gban span{flex:1}
-.box,.wrap,.kpi{border-radius:12px;box-shadow:0 1px 2px #101b330d,0 8px 24px #101b330f}
-.kpi{border-top:3px solid #2563EB}.kpi:nth-child(2){border-top-color:#10B981}.kpi:nth-child(3){border-top-color:#F59E0B}.kpi:nth-child(4){border-top-color:#EF4444}
+.box,.wrap,.kpi{border-radius:12px;box-shadow:0 1px 2px #12221f0d,0 8px 24px #12221f0f}
+.kpi{border-top:3px solid #0d9488}.kpi:nth-child(2){border-top-color:#10B981}.kpi:nth-child(3){border-top-color:#F59E0B}.kpi:nth-child(4){border-top-color:#EF4444}
 th{position:sticky;top:0}tbody tr:nth-child(even) td{background:#3b82f608}tr:hover td{background:#3b82f617}
 td{overflow-wrap:anywhere}.rowacts button{min-height:34px}
 }
-@media screen and (prefers-color-scheme:light){:root{--bg:#F3F6FC;--cu:#2563EB;--navy:#101B33;--mid:#1d2c52;--ok:#047857;--bad:#c62828}}
+@media screen and (prefers-color-scheme:light){:root{--bg:#f1f5f9;--cu:#0d9488;--navy:#12221f;--mid:#1b332f;--ok:#047857;--bad:#c62828}}
 @media screen and (min-width:801px){.wrap{max-height:70vh;overflow:auto}}
 @media screen and (max-width:800px){#top{flex-wrap:wrap}#top #q{order:3;flex-basis:100%;max-width:none}#gh span{display:none}.rowacts button{min-height:44px}}
 @media screen and (min-width:2200px){html{font-size:20px}body{font-size:18px}td,th{font-size:17px}.kpi b{font-size:48px}}
@@ -31,7 +31,7 @@ td{overflow-wrap:anywhere}.rowacts button{min-height:34px}
 @media print{#gdash{display:none}}
 @media screen{#gkpi,#gcat{margin-bottom:14px}#gcat{align-items:center}#gcat input{flex:1;min-width:200px}tr.gx{display:none!important}.gview{font-size:12px;padding:3px 10px;min-height:30px}}
 @media screen{
-#gkk,#gper{margin-bottom:14px}#gkk button{text-align:left;cursor:pointer}#gkk button[aria-pressed=true]{outline:2px solid #2563EB}
+#gkk,#gper{margin-bottom:14px}#gkk button{text-align:left;cursor:pointer}#gkk button[aria-pressed=true]{outline:2px solid #0d9488}
 table.nxt th{position:sticky;top:0}table.nxt td:nth-child(5){color:var(--ok)}table.nxt td:nth-child(6){color:var(--warn)}table.nxt td:nth-child(7){font-weight:700}
 #app[data-tab="1"] #reader video{border-radius:10px}
 }
@@ -46,7 +46,7 @@ table.nxt th{position:sticky;top:0}table.nxt td:nth-child(5){color:var(--ok)}tab
 .d-sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:10px 16px}.d-sub b{margin-left:8px;font-size:18px}
 .d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .d-grid header{display:flex;justify-content:space-between;align-items:center}.d-scroll{overflow-x:auto}.d-scroll table{width:100%}.d-scroll td,.d-scroll th{padding:7px 8px;font-size:13px}
-.d-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:8px 0}.d-bar span{overflow-wrap:anywhere}.d-bar i{grid-column:1/-1;height:6px;border-radius:3px;background:#2563EB}
+.d-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:8px 0}.d-bar span{overflow-wrap:anywhere}.d-bar i{grid-column:1/-1;height:6px;border-radius:3px;background:#0d9488}
 #gdash{margin:0}
 }
 @media screen and (max-width:1100px){.d-grid{grid-template-columns:minmax(0,1fr)}.d-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

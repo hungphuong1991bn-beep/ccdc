@@ -1,0 +1,11 @@
+/* Giao diện theo index.html kho thành phẩm: chữ Be Vietnam Pro, bo góc 12px */
+body,#fg,button,input,select,textarea{font-family:'Be Vietnam Pro',system-ui,sans-serif}
+:root{--r:12px}
+button,input:not([type=checkbox]):not([type=radio]),select,textarea,#fg button,#fg input:not([type=checkbox]):not([type=radio]),#fg select{border-radius:12px}
+:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
+
+/* Xanh ngọc đậm */
+html:root,html #fg{--bg:#0b1211;--card:#131d1c;--ink:#e6efed;--mute:#92a5a1;--line:#243331;--head:#14302c;--soft:#14302c;--link:#4fd1bf;--cu:#0f8a7c;--navy:#0e1a18;--mid:#12221f;--ok:#4ccf8a;--warn:#f2b84b;--bad:#ff7b72;color-scheme:dark}
+body,#fg{background:var(--bg);color:var(--ink)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#0f1817;color:var(--ink);border-color:var(--line)}
+@media print{html:root,html #fg{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--head:#eee;--soft:#eee;--link:#000;color-scheme:light}}

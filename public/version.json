@@ -1,10 +1,10 @@
 {
- "version": "4.29.0",
- "build": 5,
- "releaseDate": "2026-12-26",
+ "version": "4.32.0",
+ "build": 8,
+ "releaseDate": "2026-12-28",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Kho thành phẩm: sửa lệch giao diện, tự kết nối lại và đồng bộ thời gian thực",
+ "releaseNotes": "Thay kho thành phẩm cũ bằng kho mới",
  "notes": [
-  "Kho thành phẩm: sửa lệch giao diện, tự kết nối lại và đồng bộ thời gian thực"
+  "Thay kho thành phẩm cũ bằng kho mới"
  ]
 }
