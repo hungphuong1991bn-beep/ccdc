@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AOMAGA CCDC Enterprise</title>
+<title>AOMAGA CCDC Enterprise</title><link rel="icon" href="logo.png?v=4.39.3"><link rel="apple-touch-icon" href="logo.png?v=4.39.3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
@@ -135,7 +135,7 @@ dialog.calc{width:min(360px,100%);padding:14px;max-height:96dvh;overflow:auto}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='screen'">
 <link rel="stylesheet" href="ui.css?v=4.39.0"><link rel="stylesheet" href="ui-premium.css?v=4.39.0">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="theme.css?v=4.39.0"><link rel="stylesheet" href="topbar.css?v=4.39.1"></head><body>
-<aside id="side"><div class="brand"><img src="logo.png" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><details class="acct"><summary id="acct">Tùy chọn</summary><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div></details><small id="ver"></small></div></aside>
+<aside id="side"><div class="brand"><img src="logo.png?v=4.39.3" alt="AOMAGA" class="logo"><div><b>AOMAGA</b><small>CCDC Enterprise</small></div></div><nav id="nav"></nav><div class="foot"><div class="sync"><small id="st" role="status"></small></div><details class="acct"><summary id="acct">Tùy chọn</summary><div class="acts"><span id="who"></span><button title="Đồng bộ lại" onclick="firebase.database().goOffline();firebase.database().goOnline()"><i data-lucide="refresh-cw"></i>Đồng bộ</button><button title="Kiểm tra cập nhật" onclick="checkUpdate(true)"><i data-lucide="download-cloud"></i>Cập nhật</button></div></details><small id="ver"></small></div></aside>
 <header id="top"><button aria-label="Menu" onclick="document.body.classList.toggle(innerWidth>800?'mini':'open')">☰</button><div class="crumb"><small>AOMAGA CCDC</small><h2 id="title"></h2></div><input id="q" type="search" aria-label="Tìm kiếm" placeholder="Tìm mã, tên, Mã NVL, vị trí"><small id="clock"></small></header><main><div id="app"></div></main><nav id="bar"></nav><div id="print"></div><script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <script>
 const KEY='ccdc_v1',TABS=['Dashboard','Xử lý tem','Tồn kho','Danh mục','Import đầu kỳ','Lịch sử','Kiểm kê','Nhập xuất tồn'];
@@ -585,7 +585,7 @@ function start(){
   firebase.database().ref('.info/connected').on('value',s=>{online=s.val()===true;status(online?'Trực tuyến':busy?'Chờ đồng bộ: chưa được xác nhận':wasOnline?'Mất kết nối, đang kết nối lại…':'Đang kết nối…');wasOnline=wasOnline||online});
   firebase.auth().onAuthStateChanged(async u=>{
     if(ref)ref.off();
-    if(!u){ref=null;role='';db={lots:{},log:[],kk:{}};sel='';$('who').textContent='';$('nav').innerHTML='';$('bar').innerHTML='';$('app').innerHTML=`<div class="box login"><img src="logo.png" alt="AOMAGA" class="logo"><h3>Đăng nhập AOMAGA CCDC</h3>${field('email','Email','email')}${field('pass','Mật khẩu','password')}<button class="go" onclick="login()">Đăng nhập</button></div>`;return}
+    if(!u){ref=null;role='';db={lots:{},log:[],kk:{}};sel='';$('who').textContent='';$('nav').innerHTML='';$('bar').innerHTML='';$('app').innerHTML=`<div class="box login"><img src="logo.png?v=4.39.3" alt="AOMAGA" class="logo"><h3>Đăng nhập AOMAGA CCDC</h3>${field('email','Email','email')}${field('pass','Mật khẩu','password')}<button class="go" onclick="login()">Đăng nhập</button></div>`;return}
     me=u.email;const root=firebase.database();
     role=(await root.ref('roles/'+u.uid).get()).val();
     TABS.length=8;if(role==='admin')TABS.push('Quản trị');if(tab>=TABS.length)tab=0;
@@ -664,7 +664,7 @@ function showUpdate(v){
   mustUpdate=true;if($('upd'))return;
   const day=String(v.releaseDate||'').split('-').reverse().join('/'),notes=v.notes||[v.releaseNotes||'Cải tiến và sửa lỗi'];
   const d=document.createElement('dialog');d.id='upd';
-  d.innerHTML=`<img src="logo.png" alt="AOMAGA" class="logo"><h3>Cần cập nhật để tiếp tục sử dụng</h3><dl><div><dt>Đang dùng</dt><dd>${APP_VERSION}</dd><small>build ${APP_BUILD}</small></div><div><dt>Bản mới</dt><dd>${esc(v.version)}</dd><small>build ${esc(v.build)}</small></div><div><dt>Ngày phát hành</dt><dd>${esc(day||'Không rõ')}</dd></div></dl><b>Nội dung cập nhật</b><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p role="status"></p><button class="go">Cập nhật ngay</button>`;
+  d.innerHTML=`<img src="logo.png?v=4.39.3" alt="AOMAGA" class="logo"><h3>Cần cập nhật để tiếp tục sử dụng</h3><dl><div><dt>Đang dùng</dt><dd>${APP_VERSION}</dd><small>build ${APP_BUILD}</small></div><div><dt>Bản mới</dt><dd>${esc(v.version)}</dd><small>build ${esc(v.build)}</small></div><div><dt>Ngày phát hành</dt><dd>${esc(day||'Không rõ')}</dd></div></dl><b>Nội dung cập nhật</b><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p role="status"></p><button class="go">Cập nhật ngay</button>`;
   const btn=d.querySelector('button'),msg=d.querySelector('p');
   msg.textContent=tried()===String(v.build)?'Lần cập nhật trước chưa tải được bản mới. Kiểm tra mạng, đợi vài phút rồi thử lại.':'Dữ liệu đã lưu không bị mất. Nội dung đang nhập dở sẽ phải nhập lại.';
   btn.onclick=async()=>{
@@ -685,4 +685,4 @@ async function checkUpdate(manual){
 }
 addEventListener('online',()=>checkUpdate());document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 addEventListener('DOMContentLoaded',start);checkUpdate();setInterval(checkUpdate,9e5);
-</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.2"></script><script src="auth.js?v=4.39.0"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.2"></script></body></html>
+</script><script src="ui.js?v=4.39.0"></script><script src="ui-premium.js?v=4.39.0"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script src="scan.js?v=4.39.2"></script><script src="auth.js?v=4.39.3"></script><script src="topbar.js?v=4.39.1"></script><script src="kho.js?v=4.39.3"></script></body></html>

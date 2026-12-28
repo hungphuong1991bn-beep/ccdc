@@ -23,7 +23,7 @@ function password(name,forced){return new Promise(done=>{const d=modal(`<h3>${fo
 window.appLogin=async()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(s){try{const rec=(await users().child(s.u).get()).val();if(rec&&rec.h===s.h){save({u:s.u,r:rec.r,h:rec.h});return window.appSession}localStorage.removeItem(KEY)}
   catch(e){window.appSession=s;return s}} // mất mạng: dùng phiên đã nhớ
- return new Promise(done=>{const d=modal(`<img src="logo.png" alt="AOMAGA" class="logo"><h3>Đăng nhập AOMAGA CCDC</h3>${inp('au','Tài khoản')}${inp('ap','Mật khẩu','password')}<button class="go" id="ago">Đăng nhập</button>`);
+ return new Promise(done=>{const d=modal(`<img src="logo.png?v=4.39.3" alt="AOMAGA" class="logo"><h3>Đăng nhập AOMAGA CCDC</h3>${inp('au','Tài khoản')}${inp('ap','Mật khẩu','password')}<button class="go" id="ago">Đăng nhập</button>`);
   const go=async()=>{const u=clean($('au').value),p=$('ap').value;if(!okName(u))return alert('Sai tài khoản hoặc mật khẩu');
    try{let rec=(await users().child(u).get()).val(),first=false;
     if(!rec&&u===DEF.u&&p===DEF.p&&!(await users().get()).exists()){rec=await make(p,'admin');await users().child(u).set(rec);first=true}
