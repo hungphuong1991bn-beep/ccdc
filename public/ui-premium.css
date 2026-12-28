@@ -7,7 +7,7 @@
 #top{display:flex;align-items:center;gap:12px}#top #q{flex:1;max-width:480px;margin:0 auto}
 #gh{display:flex;align-items:center;gap:8px;margin-left:auto}
 #gh button{border-radius:999px;min-height:38px;display:flex;align-items:center;gap:6px}
-#gh svg{width:18px;height:18px}#gsync{color:color-mix(in srgb,#047857 45%,#fff)}#gsync.warn{color:color-mix(in srgb,#a96300 45%,#fff)}#gsync.bad{color:color-mix(in srgb,#b3261e 45%,#fff)}
+#gh svg{width:18px;height:18px}#gsync{color:#047857}#gsync.warn{color:#a96300}#gsync.bad{color:#b3261e}
 #gban{display:flex;gap:12px;align-items:center;padding:10px 14px;margin-bottom:16px;border:1px solid #3b82f655;border-radius:10px;background:#3b82f614}
 #gban span{flex:1}
 .box,.wrap,.kpi{border-radius:12px;box-shadow:0 1px 2px #12221f0d,0 8px 24px #12221f0f}

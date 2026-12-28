@@ -359,7 +359,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)xemBanMoi(
 IC['Cập nhật']='M12 4V1L8 5l4 4V6a6 6 0 0 1 5.3 8.8l1.5 1.5A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-5.3-8.8L5.2 7.7A8 8 0 0 0 12 20v3l4-4-4-4z';
 add('Cập nhật',capNhat).id='cn';$('cn').title='Phiên bản '+PB;$('cn').dataset.pb=PB;
 add('Menu',()=>$('nav').classList.toggle('open'),1).id='menu';
-try{if(localStorage.khoSang==='1')document.documentElement.dataset.l=1}catch(e){}
+try{if(localStorage.khoSang!=='')document.documentElement.dataset.l=1}catch(e){}
 $('theme').onclick=()=>{const h=document.documentElement,l=h.toggleAttribute('data-l');try{localStorage.khoSang=l?1:''}catch(e){}};
 /* ĐƠN HÀNG: PO bán và lệnh sản xuất */
 const qcTen=n=>{const m=String(n).match(/(\d+)C\/(\d+\/[\d.]+[A-Z]+)/i);return m?m[2]+'/'+m[1]+'C':''},qcMa=ma=>{const p=prod(ma);return p?.qc??qcTen(p?.n||'')};

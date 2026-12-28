@@ -1,7 +1,7 @@
 /* Kho thành phẩm: kho/index.html chạy trong khung riêng */
 (()=>{let box,frame;
 const css=document.createElement('style');css.textContent=`#kho{position:fixed;inset:0;z-index:890;display:flex;flex-direction:column;background:var(--bg)}#kho[hidden]{display:none}
-#kho .bar{display:flex;gap:8px;justify-content:flex-end;padding:6px 10px;background:#12221f}#kho .bar b{margin:auto auto auto 0;color:#fff}
+#kho .bar{display:flex;gap:8px;justify-content:flex-end;padding:6px 10px;background:#0d9488}#kho .bar b{margin:auto auto auto 0;color:#fff}
 #kho .bar button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #ffffff40;background:transparent;color:#fff}#kho iframe{flex:1;border:0;width:100%}`;document.head.append(css);
 const close=()=>{try{frame.contentWindow.stopCam?.()}catch(e){}box.hidden=true};
 const make=()=>{if(box)return;box=document.createElement('div');box.id='kho';

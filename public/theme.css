@@ -4,8 +4,17 @@ body,#fg,button,input,select,textarea{font-family:'Be Vietnam Pro',system-ui,san
 button,input:not([type=checkbox]):not([type=radio]),select,textarea,#fg button,#fg input:not([type=checkbox]):not([type=radio]),#fg select{border-radius:12px}
 :focus-visible{outline:2px solid #0d9488;outline-offset:2px}
 
-/* Xanh ngọc đậm */
-html:root,html #fg{--bg:#0b1211;--card:#131d1c;--ink:#e6efed;--mute:#92a5a1;--line:#243331;--head:#14302c;--soft:#14302c;--link:#4fd1bf;--cu:#0f8a7c;--navy:#0e1a18;--mid:#12221f;--ok:#4ccf8a;--warn:#f2b84b;--bad:#ff7b72;color-scheme:dark}
-body,#fg{background:var(--bg);color:var(--ink)}
-input:not([type=checkbox]):not([type=radio]),select,textarea{background:#0f1817;color:var(--ink);border-color:var(--line)}
-@media print{html:root,html #fg{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--head:#eee;--soft:#eee;--link:#000;color-scheme:light}}
+/* Nền sáng như ảnh mẫu */
+html:root,html #fg{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#526079;--line:#e2e8f0;--head:#f8fafc;--cu:#0d9488;--navy:#0f172a;--mid:#0f766e;color-scheme:light}
+body{background:var(--bg);color:var(--ink)}
+html body #side{background:linear-gradient(180deg,#f3fbf9,#dff3ee);color:#3d4f66;border-right:1px solid var(--line)}
+html body #side *{color:#3d4f66}
+html body #side #nav h4{color:#526079}
+html body #side #nav button{background:transparent}
+html body #side #nav button.on{background:#0f766e;box-shadow:0 6px 16px #0f766e33}
+html body #side #nav button.on,html body #side #nav button.on *{color:#fff}
+html body #top{background:#0d9488;color:#fff;border-color:#0d9488}
+html body #top h2,html body #top small,html body #top>button{color:#fff}
+html body #top>button{background:transparent;border-color:#ffffff66}
+html body #top input{background:#fff;color:#0f172a}
+@media print{body{background:#fff}}
