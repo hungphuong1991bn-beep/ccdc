@@ -1,10 +1,10 @@
 {
- "version": "4.36.0",
- "build": 12,
+ "version": "4.37.0",
+ "build": 13,
  "releaseDate": "2026-12-28",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Gọn thẻ tồn kho và thanh bên",
+ "releaseNotes": "Đổi logo AOMAGA",
  "notes": [
-  "Gọn thẻ tồn kho và thanh bên"
+  "Đổi logo AOMAGA"
  ]
 }
