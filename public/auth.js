@@ -37,9 +37,11 @@ async function manage(){const d=modal('<h3>Tài khoản</h3><div id="ul"></div><
  $('na').onclick=async()=>{const u=clean($('nu').value),p=$('nw').value;if(!okName(u)||p.length<6)return alert('Tên 3–30 ký tự không dấu, mật khẩu từ 6 ký tự');
   try{if((await users().child(u).get()).exists())return alert('Tài khoản đã tồn tại');await users().child(u).set(await make(p,$('nr').value));$('nu').value=$('nw').value='';list()}catch(e){fail(e)}};
  list()}
-window.appMenu=el=>{const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;el.append(x)};
- const n=document.createElement('small');n.textContent=window.appSession.u;el.prepend(n);
- if(window.appSession.r==='admin')b('Tài khoản',manage);
- b('Đổi mật khẩu',()=>password(window.appSession.u));
- b('Đăng xuất',()=>{localStorage.removeItem(KEY);window.khoThoat?.();location.reload()})};
+window.appMenu=el=>{el.textContent='';const s=window.appSession,b=(t,icon,f)=>{const x=document.createElement('button');x.innerHTML=`<i data-lucide="${icon}"></i>${t}`;x.onclick=f;el.append(x)};
+ const n=document.createElement('small');n.className='mail';n.textContent=s.u;el.append(n);
+ $('acct').innerHTML=`<span class="ava">${esc(s.u[0].toUpperCase())}</span><span><b>${esc(s.u)}</b><small>${s.r==='admin'?'Quản trị':'Nhân viên'}</small></span>`;
+ if(s.r==='admin')b('Quản lý tài khoản','users',manage);
+ b('Đổi mật khẩu','key-round',()=>password(s.u));
+ b('Đăng xuất','log-out',()=>{localStorage.removeItem(KEY);window.khoThoat?.();location.reload()});
+ globalThis.lucide?.createIcons()};
 })();

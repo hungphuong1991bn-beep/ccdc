@@ -18,3 +18,27 @@ html body #top h2,html body #top small,html body #top>button{color:#fff}
 html body #top>button{background:transparent;border-color:#ffffff66}
 html body #top input{background:#fff;color:#0f172a}
 @media print{body{background:#fff}}
+
+/* Thanh bên: một menu tài khoản gọn */
+#side .sync[hidden],#gsync:not(.bad):not(.warn){display:none!important}
+html body #side .foot{border-top:1px solid var(--line);padding-top:8px}
+#side .acct summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:10px;cursor:pointer;list-style:none;font-size:13px}
+#side .acct summary::after{content:'▾';margin-left:auto}#side .acct[open] summary::after{content:'▴'}
+#side .acct summary:hover{background:#0f766e14}#side .acct summary b,#side .acct summary small{display:block;line-height:1.3}
+html body #side .ava{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0f766e;color:#fff;font-weight:700}
+#side .acct .acts,#side .acct #who{display:flex;flex-direction:column;align-items:stretch;gap:2px}#side .acct .mail{display:none}
+html body #side .acct .acts button{display:flex;flex:none;width:100%;justify-content:flex-start;align-items:center;gap:10px;min-height:40px;margin:0;padding:6px 12px;border:0;background:transparent;font-size:13px}
+html body #side .acct .acts button:hover{background:#0f766e14}
+#side .acct .acts svg{width:16px;height:16px}#side #ver{display:block;padding:6px 8px 0;font-size:11px;opacity:.7}
+/* Thẻ tồn kho gọn */
+#app .sgrid{gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+#app .sgrid.slist{grid-template-columns:1fr}
+#app .scard{padding:12px;font-size:12.5px;line-height:1.45}
+#app .scard h4{font-size:14px!important;font-weight:600;margin:6px 0 4px;line-height:1.35}
+#app .scard .code{font-size:12px!important}#app .scard .badge{font-size:11px}
+#app .scard .qty{margin:0 0 6px;font-size:12px}#app .scard .qty b{font-size:20px!important;font-weight:700}
+#app .scard dl{margin:6px 0;gap:4px 10px}#app .scard dt{font-size:11px;color:var(--mute)}#app .scard dd{font-size:12.5px;font-weight:500;margin:0}
+#app .scard .last,#app .scard summary{font-size:11.5px;color:var(--mute)}
+#app .scard button{font-size:12px;min-height:36px;padding:5px 10px}
+#app .units{font-size:12px}#app .units b{font-size:15px!important}
+#app .kpi b,#app .d-kpis b{font-size:24px!important}

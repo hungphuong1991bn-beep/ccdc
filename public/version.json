@@ -1,10 +1,10 @@
 {
- "version": "4.35.0",
- "build": 11,
+ "version": "4.36.0",
+ "build": 12,
  "releaseDate": "2026-12-28",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Đăng nhập app và quản lý tài khoản",
+ "releaseNotes": "Gọn thẻ tồn kho và thanh bên",
  "notes": [
-  "Đăng nhập app và quản lý tài khoản"
+  "Gọn thẻ tồn kho và thanh bên"
  ]
 }
