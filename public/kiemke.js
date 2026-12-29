@@ -6,10 +6,13 @@ const TT={dem:'Đang đếm',cho:'Chờ duyệt',duyet:'Hoàn tất'};
 const list=()=>Object.values(db.lots).filter(x=>(x.qty>0||db.kk[x.code])&&!dot().made?.includes(x.code)&&(!fName||x.name===fName));
 const book=x=>db.kk[x.code]?.book??x.qty;
 const state=x=>!db.kk[x.code]?'thieu':db.kk[x.code].actual===book(x)?'khop':'lech';
+const sameTag=t=>t?Object.keys(db.kk).filter(c=>c!==cur&&db.kk[c].tem===t):[];
+const tagNote=t=>{const l=sameTag(String(t||'').trim());return l.length?`Tem ${String(t).trim()} đã có ${l.length} lô: ${l.join(', ')}. Lô này sẽ gắn chung.`:''};
 const paint=()=>{if(tab===6)render()};
 const form=()=>{const x=db.lots[cur];if(!x)return'';return `<div class="box"><b>${esc(x.name)}</b><p>${esc(cur)} · ${esc(x.loc||'chưa có vị trí')}</p>
 <div class="row"><label class="fld"><span>Số đếm được (${esc(x.unit)})</span><input id="kpt" inputmode="decimal" placeholder="Ví dụ 12×24+5" autocomplete="off" value="${esc(draft.e||'')}"></label><label class="fld"><span>Số tem kiểm kê</span><input id="kst" autocomplete="off" value="${esc(draft.tem??db.kk[cur]?.tem??'')}"></label></div>
 <div class="kkeys">${['×','÷','+','−','(',')'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<b id="kbang"></b></div>
+<p id="kghi">${esc(tagNote(draft.tem??db.kk[cur]?.tem))}</p>
 <div class="row"><button class="go" id="kxn">Xác nhận</button><button id="kbo">Bỏ qua</button></div></div>`};
 views[6]=()=>{setTimeout(bind);const all=list(),n=s=>all.filter(x=>state(x)===s).length,done=all.length-n('thieu'),t=tt(),see=show&&boss();
 return `<div id="kkv"><div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button id="kmo">Đếm</button><button class="go" id="kquet">Quét QR</button></div><p role="status">${esc(msg)}</p></div>${form()}
@@ -27,7 +30,8 @@ const calc=()=>{try{const v=calcEval($('kpt').value).value;return v>=0?round(v):
 const commit=async()=>{if(!await save())return paint(),false;paint();return true};
 async function confirmCount(){if(!ready()||tt()!=='dem')return;const x=db.lots[cur],v=calc(),tem=$('kst').value.trim(),e=$('kpt').value;
  if(!x||Number.isNaN(v))return alert('Số đếm hoặc phép tính chưa đúng');
- const dup=tem&&Object.keys(db.kk).find(c=>c!==cur&&db.kk[c].tem===tem);if(dup)return alert(`Số tem ${tem} đã dùng cho ${dup}`);
+ const khac=sameTag(tem).filter(c=>db.lots[c]&&db.lots[c].name!==x.name);
+ if(khac.length&&!confirm(`Số tem ${tem} đang gắn với lô khác loại:\n${khac.map(c=>c+' ('+db.lots[c].name+')').join('\n')}\nVẫn gắn chung?`))return;
  if(!tem&&!confirm('Chưa ghi số tem kiểm kê. Vẫn lưu?'))return;
  if(v!==x.qty&&++tries<2){draft={tem};$('kpt').value='';$('kbang').textContent='Lệch so với sổ. Hãy đếm lại và nhập lại.';return $('kpt').focus()}
  db.kk[cur]={actual:v,book:x.qty,e,...(tem&&{tem})};msg=`${cur}: ${v===x.qty?'Khớp':'Lệch, đã ghi nhận để duyệt'}`;cur='';draft={};await commit()}
@@ -51,7 +55,7 @@ function bind(){const r=$('kkv');if(!r)return;
  $('kmoi').onclick=async()=>{if(!ready())return;if(!boss()&&tt()!=='duyet'&&Object.keys(db.kk).length)return alert('Đợt đang dở: chỉ Quản trị được xóa');if(!confirm('Xóa số đã quét và làm đợt mới?'))return;db.kk={};db.dot={};cur=msg=fState='';await commit()};
  r.querySelectorAll('[data-mat]').forEach(b=>b.onclick=async()=>{const c=b.dataset.mat;if(!ready()||tt()!=='dem'||!confirm(`Báo mất ${c}? Tồn chỉ trừ sau khi được duyệt.`))return;db.kk[c]={actual:0,book:db.lots[c].qty,e:'Báo mất'};await commit()});
  if(!cur||!$('kpt'))return;
- const up=()=>{draft={e:$('kpt').value,tem:$('kst').value};const v=calc();$('kbang').textContent=Number.isNaN(v)?'= ?':'= '+fmtQty(v)};
+ const up=()=>{draft={e:$('kpt').value,tem:$('kst').value};$('kghi').textContent=tagNote(draft.tem);const v=calc();$('kbang').textContent=Number.isNaN(v)?'= ?':'= '+fmtQty(v)};
  $('kpt').oninput=$('kst').oninput=up;$('kpt').onkeydown=e=>{if(e.key==='Enter')confirmCount()};
  r.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=$('kpt');i.setRangeText(b.dataset.k,i.selectionStart,i.selectionEnd,'end');i.focus();up()});
  $('kxn').onclick=confirmCount;$('kbo').onclick=()=>{cur='';draft={};paint()}}

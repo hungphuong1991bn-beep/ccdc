@@ -1,10 +1,10 @@
 {
- "version": "4.40.0",
+ "version": "4.41.0",
  "build": 15,
- "releaseDate": "2026-12-28",
+ "releaseDate": "2026-12-29",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Kiểm kê CCDC theo quy trình kho thành phẩm",
+ "releaseNotes": "1 số tem kiểm kê dùng được cho nhiều kiện",
  "notes": [
-  "Kiểm kê CCDC theo quy trình kho thành phẩm"
+  "1 số tem kiểm kê dùng được cho nhiều kiện"
  ]
 }

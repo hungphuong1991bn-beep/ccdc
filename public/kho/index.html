@@ -273,6 +273,7 @@ Object.assign(b,{p:$('ep').value,u,v:$('ev').value.trim()});Object.assign(t,{q,k
 const calc=t=>{if(DOT.test(t))return NaN;const e=t.replace(/[x×]/gi,'*').replace(/÷/g,'/').replace(/,/g,'.').replace(/\s/g,'');if(!/^[\d+\-*/().]+$/.test(e)||e.includes('**')||e.includes('//'))return NaN;try{const v=Function('return('+e+')')();return v>=0&&isFinite(v)?r3(v):NaN}catch(x){return NaN}};
 const book=id=>K[id]&&K[id].so!==undefined?K[id].so:stock(id)[0];
 const st=b=>{const c=K[b.id];return!c?'thieu':c.q===book(b.id)?'khop':'lech'};
+const cungTem=(t,id)=>t?Object.keys(K).filter(k=>k!==id&&K[k].tem===t):[];
 const TT={dem:'Đang đếm',cho:'Chờ duyệt',duyet:'Hoàn tất'},tt=()=>D.tt||'dem';
 const draw=()=>{const sp=$('sp').value,fl=$('fl').value,show=Q!=='kk'&&$('so').checked;
 const all=D.b.filter(b=>b.w===(D.kw||WH)&&(!sp||b.p===sp)&&(K[b.id]||stock(b.id)[0]>0)),n=v=>all.filter(b=>st(b)===v).length;
@@ -284,11 +285,12 @@ if(Q==='kk'){$('m').insertAdjacentHTML('beforeend','<div class="r"><button id="d
 $('sp').onchange=$('fl').onchange=$('so').onchange=draw;$('dk').onclick=()=>{$('fl').value=$('fl').value==='thieu'?'':'thieu';draw()};draw();
 const close=()=>{cur=null;$('dem').innerHTML=''};
 bindScan(id=>{if(cur)return;const kk=Object.keys(K).length&&D.kw||WH;if(kk!==WH)return alert(`Đang có đợt kiểm kê ở kho ${KHO[kk]}. Kết thúc đợt đó trước.`);if(box(id).w!==WH)return alert(`Kiện ${id} đang ở kho ${KHO[box(id).w]}`);if(tt()!=='dem')return alert('Đợt kiểm kê đã gửi duyệt, không đếm thêm được');cur=id;tries=0;const b=box(id),p=prod(b.p);$('kq').textContent='';
-$('dem').innerHTML=`<div class="f"><b>${esc(p.n)}</b><span>Mã TP ${esc(p.c)}, kiện ${id}${b.v?', vị trí '+esc(b.v):''}</span><label>Số đếm được (${esc(unit(b))})<input id="pt" inputmode="decimal" placeholder="Ví dụ 12*24+5" autocomplete="off"></label><div class="r">${['×','÷','+','−','(',')'].map(k=>`<button data-k="${k==='−'?'-':k}">${k}</button>`).join('')}</div><b id="bang">= 0</b><label>Số tem kiểm kê<input id="stk" autocomplete="off" placeholder="Số ghi trên tem dán lên kiện" value="${esc(K[id]?.tem||'')}"></label><div class="r"><button class="p" id="xn">Xác nhận</button><button id="bo">Bỏ qua</button></div></div>`;
+$('dem').innerHTML=`<div class="f"><b>${esc(p.n)}</b><span>Mã TP ${esc(p.c)}, kiện ${id}${b.v?', vị trí '+esc(b.v):''}</span><label>Số đếm được (${esc(unit(b))})<input id="pt" inputmode="decimal" placeholder="Ví dụ 12*24+5" autocomplete="off"></label><div class="r">${['×','÷','+','−','(',')'].map(k=>`<button data-k="${k==='−'?'-':k}">${k}</button>`).join('')}</div><b id="bang">= 0</b><label>Số tem kiểm kê<input id="stk" autocomplete="off" placeholder="Số ghi trên tem dán lên kiện" value="${esc(K[id]?.tem||'')}"></label><span id="ghitem"></span><div class="r"><button class="p" id="xn">Xác nhận</button><button id="bo">Bỏ qua</button></div></div>`;
 const i=$('pt'),upd=()=>{const v=calc(i.value);$('bang').textContent=Number.isNaN(v)?'= ?':'= '+v.toLocaleString('vi')};i.oninput=upd;
+const ghi=()=>{const t=$('stk').value.trim(),l=cungTem(t,id);$('ghitem').textContent=l.length?`Tem ${t} đã có ${l.length} kiện: ${l.join(', ')}. Kiện này sẽ gắn chung.`:''};$('stk').oninput=ghi;ghi();
 $('dem').onclick=e=>{const k=e.target.dataset.k;if(k){i.setRangeText(k,i.selectionStart,i.selectionEnd,'end');i.focus();upd()}};
 $('bo').onclick=close;
-const ok=()=>{const v=calc(i.value);if(Number.isNaN(v))return alert('Phép tính chưa đúng');const same=v===stock(id)[0];const tem=$('stk').value.trim(),trung=tem&&Object.keys(K).find(k=>k!==id&&K[k].tem===tem);if(trung)return alert(`Số tem ${tem} đã dùng cho kiện ${trung}`);if(!tem&&!confirm('Chưa ghi số tem kiểm kê. Vẫn lưu?'))return $('stk').focus();
+const ok=()=>{const v=calc(i.value);if(Number.isNaN(v))return alert('Phép tính chưa đúng');const same=v===stock(id)[0];const tem=$('stk').value.trim();const khac=cungTem(tem,id).filter(k=>box(k)&&box(k).p!==b.p);if(khac.length&&!confirm(`Số tem ${tem} đang gắn với kiện khác mã TP:\n${khac.map(k=>k+' ('+box(k).p+')').join('\n')}\nVẫn gắn chung?`))return $('stk').focus();if(!tem&&!confirm('Chưa ghi số tem kiểm kê. Vẫn lưu?'))return $('stk').focus();
 if(!same&&++tries<2){$('bang').innerHTML='<span style="color:var(--bad)">Lệch so với sổ. Hãy đếm lại và nhập lại.</span>';i.value='';return i.focus()}
 D.kw=WH;K[id]={q:v,e:i.value,so:stock(id)[0],...(tem&&{tem})};save();close();$('kq').innerHTML=`<b style="color:${same?'var(--ok)':'var(--bad)'}">${id}: ${same?'Khớp':'Lệch, đã ghi nhận để duyệt'}</b>`;draw()};
 $('xn').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};i.focus()});
@@ -374,7 +376,7 @@ IC['Đơn hàng']='M5 3h14v18H5zM8 7v2h8V7zm0 4v2h8v-2zm0 4v2h5v-2z';
 const chon=document.createElement('select');chon.id='wh';chon.innerHTML=Object.entries(KHO).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');chon.value=WH;
 chon.onchange=()=>{tatCa=chon.value==='all';if(tatCa)return go(tab);WH=chon.value;try{localStorage.khoW=WH}catch(e){}cart=[];go(tab)};$('title').after(chon);khoDau(tab);
 /* CẬP NHẬT: tải lại bản mới từ máy chủ, không cần xóa app. Đổi PB mỗi lần phát hành */
-const PB='28/12 - 09';
+const PB='29/12 - 01';
 async function capNhat(){if(SY&&SY.dangGui())return alert('Đang gửi dữ liệu. Đợi "Đã đồng bộ" rồi cập nhật.');if(cart.length&&!confirm('Đang có hàng chờ xuất chưa xác nhận, cập nhật sẽ mất. Tiếp tục?'))return;
 try{const r=await fetch(location.href,{cache:'reload'});if(!r.ok)throw 0;location.reload()}catch(e){alert('Không tải được bản mới. Kiểm tra mạng rồi thử lại.')}}
 /* mở lại app thì tự xem máy chủ có bản mới chưa */
