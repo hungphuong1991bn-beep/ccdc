@@ -1,10 +1,10 @@
 {
- "version": "4.42.0",
- "build": 15,
+ "version": "4.43.0",
+ "build": 16,
  "releaseDate": "2026-12-29",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Kiểm kê nhiều kho trong 1 đợt; 1 số tem dùng cho nhiều kiện",
+ "releaseNotes": "Cho chuyển kho khi đang đếm, bắn tiếp nhiều kho, cuối đợt mới chốt",
  "notes": [
-  "Kiểm kê nhiều kho trong 1 đợt; 1 số tem dùng cho nhiều kiện"
+  "Cho chuyển kho khi đang đếm, bắn tiếp nhiều kho, cuối đợt mới chốt"
  ]
 }
