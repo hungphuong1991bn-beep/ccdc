@@ -21,18 +21,23 @@ async function frame(v,n){
  const W=v.videoWidth,H=v.videoHeight,[f,size]=[[.75,640],[1,1100],[.45,640]][n%3];
  if(f===1)return decode(v,0,0,W,H,size);
  const c=Math.min(W,H)*f;return decode(v,(W-c)/2,(H-c)/2,c,c,size)}
-window.quetQR=onText=>{
+// lien=true: bắn liên tiếp, không đóng cửa sổ; onText trả về câu báo kết quả
+window.quetQR=(onText,lien)=>{
  if(d?.isConnected)return;
  d=document.createElement('dialog');d.className='qs';
  d.innerHTML=`<div class="qs-w"><div class="qs-h"><b>Quét mã QR</b><button data-x="close" aria-label="Đóng">✕ Đóng</button></div><div class="qs-v"><video playsinline muted></video><div class="qs-k"></div><div class="qs-m" role="status">Đang mở camera…</div></div><div class="qs-f"><input type="range" class="qs-z" aria-label="Phóng to" hidden><div class="qs-r"><button data-x="torch" hidden>🔦 Đèn</button><button data-x="flip" hidden>🔄 Đổi camera</button><button data-x="img">🖼 Từ ảnh</button></div><div class="qs-r"><input type="text" placeholder="Hoặc gõ mã" enterkeyhint="go"><button data-x="ok" style="flex:none">OK</button></div><input type="file" accept="image/*" hidden></div></div>`;
  document.body.append(d);d.showModal();
  const me=d,$q=s=>me.querySelector(s),v=$q('video'),msg=$q('.qs-m'),file=$q('[type=file]'),text=$q('[type=text]'),zoom=$q('.qs-z');
+ let last='',seen=0;
  let stream=null,track=null,torch=false,cams=[],timer,hint,dead=false,gen=0;
  const off=()=>{gen++;clearTimeout(timer);clearTimeout(hint);stream?.getTracks().forEach(t=>t.stop());stream=null};
  const close=()=>{if(dead)return;dead=true;off();me.close();me.remove();d=null};
  window.dongQR=close;
- const done=t=>{if(dead||!t)return;close();navigator.vibrate?.(80);onText(t)};
- async function loop(g,n){if(dead||g!==gen)return;let t;try{if(v.readyState>=2&&v.videoWidth)t=await frame(v,n++)}catch(e){}if(dead||g!==gen)return;if(t)return done(t);timer=setTimeout(loop,25,g,n)}
+ const done=async t=>{if(dead||!t)return;if(!lien){close();navigator.vibrate?.(80);return onText(t)}
+  clearTimeout(hint);navigator.vibrate?.(80);try{const r=await onText(t);if(r)msg.textContent=r}catch(e){msg.textContent='Lỗi, chưa ghi được. Hãy bắn lại.'}};
+ async function loop(g,n){if(dead||g!==gen)return;let t;try{if(v.readyState>=2&&v.videoWidth)t=await frame(v,n++)}catch(e){}if(dead||g!==gen)return;if(t){if(!lien)return done(t);
+   // cùng 1 tem còn nằm trong khung thì không ghi lại
+   if(t!==last||Date.now()-seen>2000){last=t;await done(t)}seen=Date.now();if(dead||g!==gen)return}timer=setTimeout(loop,25,g,n)}
  async function open(id){off();
   try{if(!navigator.mediaDevices?.getUserMedia)throw Error('NotAllowed');
    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}}),width:{ideal:1920},height:{ideal:1080}}});

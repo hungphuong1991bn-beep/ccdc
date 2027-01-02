@@ -1,10 +1,10 @@
 {
- "version": "4.43.0",
+ "version": "4.44.0",
  "build": 16,
- "releaseDate": "2026-12-29",
+ "releaseDate": "2027-01-02",
  "minimumVersion": "3.0.0",
- "releaseNotes": "Cho chuyển kho khi đang đếm, bắn tiếp nhiều kho, cuối đợt mới chốt",
+ "releaseNotes": "Kiểm kê: thêm lựa chọn bắn lấy số trên tem, quét liên tiếp không cần gõ",
  "notes": [
-  "Cho chuyển kho khi đang đếm, bắn tiếp nhiều kho, cuối đợt mới chốt"
+  "Kiểm kê: thêm lựa chọn bắn lấy số trên tem, quét liên tiếp không cần gõ"
  ]
 }

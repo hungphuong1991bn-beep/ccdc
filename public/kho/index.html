@@ -144,6 +144,8 @@ if(!confirm(`Nhập tồn đầu ${ok.length} kiện?${D.x.some(x=>x.t==='D')?' 
 D.p.push(...Object.values(moi));const pre=d.slice(2).replace(/-/g,'')+'-';let m=lastSeq(pre);
 const ids=ok.map(r=>{const id=pre+String(++m).padStart(4,'0');D.b.push({id,p:r.c,u:r.u,v:r.v,d,w:WH});D.x.push({t:'D',b:id,q:r.q,kg:r.kg,d});return id});save();
 $('kqf').innerHTML=`<p>Đã tạo ${ids.length} kiện: ${ids[0]} đến ${ids[ids.length-1]}</p><button class="p" id="pf">In tem tất cả</button>`;$('pf').onclick=()=>printBoxes(ids)}
+/* số tem kiểm kê dùng chung cho các lần bắn, giữ khi đổi kho */
+let temBan='';
 /* các kho có trong đợt kiểm kê đang mở */
 const khoDot=()=>[...new Set([D.kw,...Object.entries(D.k||{}).map(([id,c])=>c.w||box(id)?.w)].filter(w=>KHO[w]))];
 function chot(K,duyet,bo=[]){const ds=khoDot(),ids=[...new Set([...D.b.filter(b=>ds.includes(b.w)&&stock(b.id)[0]>0).map(b=>b.id),...Object.keys(K)])];
@@ -155,9 +157,9 @@ const opts=all=>(all?'<option value="">Tất cả sản phẩm</option>':'')+D.p
 const scanner=()=>`<div class="r"><input id="code" placeholder="Quét hoặc gõ mã kiện, Enter"><label>Chụp QR <input type="file" accept="image/*" capture="environment" id="cam"></label><button id="live">Quét bằng camera</button></div><video id="vid" playsinline muted hidden style="width:100%;max-width:420px"></video>`;
 let cs=null;
 function stopCam(){window.dongQR?.();if(cs)cs.getTracks().forEach(t=>t.stop());cs=null;const v=$('vid');if(v)v.hidden=true;const b=$('live');if(b)b.textContent='Quét bằng camera'}
-function startCam(fn){if(!window.quetQR)return alert('Chưa tải được trình quét, hãy tải lại trang');quetQR(t=>{const id=t.trim().split('|')[0];if(box(id))fn(id);else alert('Không có kiện '+id)})}
-function bindScan(fn){const o=$('code'),w=document.createElement('span');w.style.cssText='display:inline-block;max-width:100%';o.replaceWith(w);w.append(o);o.autocomplete='off';goiY(o,goiKien,()=>o.onkeydown({key:'Enter',target:o}));$('live').onclick=()=>cs?stopCam():startCam(fn);$('code').onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim();e.target.value='';if(!box(v))return alert('Không có kiện '+v);fn(v)}};
-$('cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image;im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const q=window.jsQR&&jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);URL.revokeObjectURL(im.src);e.target.value='';q&&box(q.data)?fn(q.data):alert('Không đọc được QR, chụp gần và rõ hơn')};im.src=URL.createObjectURL(f)}}
+function startCam(fn){if(!window.quetQR)return alert('Chưa tải được trình quét, hãy tải lại trang');const lien=!!fn.lien?.();quetQR(t=>{const id=t.trim().split('|')[0];if(box(id))return fn(id,t.trim(),true);if(lien)return'✗ Không có kiện '+id;alert('Không có kiện '+id)},lien)}
+function bindScan(fn){const o=$('code'),w=document.createElement('span');w.style.cssText='display:inline-block;max-width:100%';o.replaceWith(w);w.append(o);o.autocomplete='off';goiY(o,goiKien,()=>o.onkeydown({key:'Enter',target:o}));$('live').onclick=()=>cs?stopCam():startCam(fn);$('code').onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim(),id=v.split('|')[0];e.target.value='';if(!box(id))return alert('Không có kiện '+id);fn(id,v,e.isTrusted===true||v.includes('|'))}};
+$('cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image;im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const q=window.jsQR&&jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);URL.revokeObjectURL(im.src);e.target.value='';const id=q?.data.split('|')[0];id&&box(id)?fn(id,q.data,true):alert('Không đọc được QR, chụp gần và rõ hơn')};im.src=URL.createObjectURL(f)}}
 
 /* Tem: 1 hàng 103x30mm = 2 tem 50x30 giống nhau, khe 3mm; 12 điểm/mm */
 function row(b,p=prod(b.p),sl=stock(b.id)){const c=document.createElement('canvas');c.width=1236;c.height=360;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1236,360);g.fillStyle='#000';
@@ -167,7 +169,7 @@ for(const x of [0,636]){g.textAlign='left';let s=38,L;do{font(s);L=wrap('Tên TP
 L.forEach((t,i)=>g.fillText(t,x+16,10+s+i*s*1.1));
 const [q,kg]=sl;[`Mã TP: ${p.c}`,`SL: ${q.toLocaleString('vi')} ${unit(b)}`,kg?`KL: ${kg.toLocaleString('vi')} kg`:'KL: chưa cân',`Ngày: ${b.d.split('-').reverse().join('/')}${b.v?'  VT: '+b.v:''}`].forEach((t,i)=>{font(30);g.fillText(t,x+16,192+i*50,355)});
 g.strokeStyle='#000';g.lineWidth=3;g.strokeRect(x+4,4,592,352);g.beginPath();for(const y of [155,205,255,305]){g.moveTo(x+4,y);g.lineTo(x+378,y)}g.moveTo(x+378,4);g.lineTo(x+378,356);g.stroke();
-const qr=qrcode(0,'M');qr.addData(b.id);qr.make();const n=qr.getModuleCount(),m=Math.floor(204/n),o=x+380+(204-n*m)/2;
+const qr=qrcode(0,'M');qr.addData(`${b.id}|${sl[0]}`);qr.make();const n=qr.getModuleCount(),m=Math.floor(204/n),o=x+380+(204-n*m)/2;
 for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))g.fillRect(o+j*m,50+i*m,m,m);
 g.textAlign='center';font(30);g.fillText(b.id,x+482,300,220)}
 return c.toDataURL()}
@@ -271,7 +273,7 @@ $('ed').innerHTML=`<div class="f"><b>Sửa tem ${id}</b><label>Sản phẩm<sele
 const goc=JSON.stringify([b,t]);$('ec').onclick=()=>$('ed').innerHTML='';$('es').onclick=()=>{const u=$('eu').value.trim(),q=num($('eq').value),kg=num($('ek').value),b=box(id),t=D.x.find(y=>y.b===id&&y.t!=='V');if(!b||!t||!fresh(id)||JSON.stringify([b,t])!==goc){$('ed').innerHTML='';draw();return alert('Tem này vừa được máy khác thay đổi. CHƯA lưu, hãy bấm Sửa lại.')}if(!u||!(q>0)||!(kg>0||(t.t==='D'&&kg===0)))return alert('Nhập đủ ĐVT, SL và kg');
 Object.assign(b,{p:$('ep').value,u,v:$('ev').value.trim()});Object.assign(t,{q,kg});nhatKy('Sửa tem',`${id}: ${goc} → ${JSON.stringify([b,t])}`);if(D.k)delete D.k[id];save();draw();$('ed').innerHTML='<p>Đã lưu. Hãy in lại tem.</p><button class="p" id="er">In lại tem</button>';$('er').onclick=()=>printBoxes([id])}};
 ['a','z','sp','s','h'].forEach(i=>$(i).oninput=draw);draw();$('pr').onclick=()=>printBoxes([...document.querySelectorAll('.c:checked')].map(c=>c.value));$('pa').onclick=()=>{const l=[...document.querySelectorAll('.c')].map(c=>c.value);if(l.length&&confirm(`In tem cho ${l.length} kiện đang hiện trong bảng?`))printBoxes(l)};$('ex').onclick=csv},
-'Kiểm kê'(){const K=D.k||(D.k={});let cur=null,tries=0;
+'Kiểm kê'(){const K=D.k||(D.k={});let cur=null,tries=0,auto=false;try{auto=localStorage.kkBan==='1'}catch(e){}
 const calc=t=>{if(DOT.test(t))return NaN;const e=t.replace(/[x×]/gi,'*').replace(/÷/g,'/').replace(/,/g,'.').replace(/\s/g,'');if(!/^[\d+\-*/().]+$/.test(e)||e.includes('**')||e.includes('//'))return NaN;try{const v=Function('return('+e+')')();return v>=0&&isFinite(v)?r3(v):NaN}catch(x){return NaN}};
 const book=id=>K[id]&&K[id].so!==undefined?K[id].so:stock(id)[0];
 const st=b=>{const c=K[b.id];return!c?'thieu':c.q===book(b.id)?'khop':'lech'};
@@ -283,11 +285,21 @@ $('dk').textContent=`Đã kiểm ${all.length-n('thieu')} / ${all.length} kiện
 $('gui').disabled=tt()!=='dem';$('ok').disabled=$('tra').disabled=tt()!=='cho';$('tk').textContent=`Kho: ${xem.map(w=>KHO[w]).join(', ')}. Trạng thái: ${TT[tt()]}${D.duyet&&tt()==='duyet'?' bởi '+D.duyet:''}. Tổng ${all.length} kiện. Khớp ${n('khop')}, lệch ${n('lech')}, chưa quét (thiếu) ${n('thieu')}.`;
 const dot=khoDot();if(dot.length)$('tk').textContent+=` Cả đợt: ${dot.map(w=>{const l=D.b.filter(b=>(K[b.id]?.w||b.w)===w&&(K[b.id]||stock(b.id)[0]>0)),kl=l.filter(b=>st(b)==='lech').length;return`${KHO[w]} ${l.filter(b=>K[b.id]).length}/${l.length} kiện${kl?` (lệch ${kl})`:''}`}).join(', ')}.`;
 $('o').innerHTML=table(['Mã kiện','Kho','Mã TP','Tên','Vị trí','ĐVT','Số sổ','Số đếm','Phép tính','Số tem KK','Kết quả'],all.filter(b=>!fl||st(b)===fl).map(b=>{const q=book(b.id),c=K[b.id];return[b.id,KHO[b.w],esc(b.p),esc(prod(b.p).n),esc(b.v||''),esc(unit(b)),Q!=='kk'&&(c||show)?q:'ẩn',c?c.q:'',c?esc(c.e||''):'',c?esc(c.tem||''):'',!c?`<b style="color:var(--bad)">Thiếu / chưa quét</b>${tt()==='dem'?` <button data-m="${b.id}">Báo mất</button>`:''}`:st(b)==='khop'?'<b style="color:var(--ok)">Khớp, đã ghi nhận</b>':`<b style="color:var(--bad)">Lệch${Q==='kk'?'':' '+r3(c.q-q)}</b>`]}))};
-$('m').innerHTML=`${scanner()}<div id="dem"></div><p id="kq"></p><div class="r"><select id="sp">${opts(1)}</select><select id="fl"><option value="">Tất cả kiện</option><option value="thieu">Chỉ kiện thiếu / chưa quét</option><option value="lech">Chỉ kiện lệch</option><option value="khop">Chỉ kiện khớp</option></select><label><input type="checkbox" id="so"> Hiện số sổ (người duyệt)</label></div><div class="r"><button class="p" id="gui">Kết thúc đếm / Gửi phiếu lệch</button><button class="p" id="ok">Duyệt chênh lệch</button><button id="tra">Trả lại đếm tiếp</button><button id="ex">Xuất Excel</button><button id="rs">Làm đợt mới</button></div><div class="r"><button id="dk"></button></div><p id="tk"></p><div id="o"></div>`;
+$('m').innerHTML=`${scanner()}<div class="r"><label><input type="checkbox" id="bt"${auto?' checked':''}> Bắn lấy số trên tem (không cần gõ)</label><label id="ltb">Số tem kiểm kê cho các lần bắn<input id="tb" autocomplete="off" placeholder="Bỏ trống được" value="${esc(temBan)}"></label></div><div id="dem"></div><p id="kq"></p><div class="r"><select id="sp">${opts(1)}</select><select id="fl"><option value="">Tất cả kiện</option><option value="thieu">Chỉ kiện thiếu / chưa quét</option><option value="lech">Chỉ kiện lệch</option><option value="khop">Chỉ kiện khớp</option></select><label><input type="checkbox" id="so"> Hiện số sổ (người duyệt)</label></div><div class="r"><button class="p" id="gui">Kết thúc đếm / Gửi phiếu lệch</button><button class="p" id="ok">Duyệt chênh lệch</button><button id="tra">Trả lại đếm tiếp</button><button id="ex">Xuất Excel</button><button id="rs">Làm đợt mới</button></div><div class="r"><button id="dk"></button></div><p id="tk"></p><div id="o"></div>`;
 if(Q==='kk'){$('m').insertAdjacentHTML('beforeend','<div class="r"><button id="dx2">Đăng xuất</button></div>');$('dx2').onclick=()=>{if(confirm('Đăng xuất?'))firebase.auth().signOut().then(()=>location.reload())}}
 $('sp').onchange=$('fl').onchange=$('so').onchange=draw;$('dk').onclick=()=>{$('fl').value=$('fl').value==='thieu'?'':'thieu';draw()};draw();
 const close=()=>{cur=null;$('dem').innerHTML=''};
-bindScan(id=>{if(cur)return;if(box(id).w!==WH)return alert(`Kiện ${id} đang ở kho ${KHO[box(id).w]}`);if(tt()!=='dem')return alert('Đợt kiểm kê đã gửi duyệt, không đếm thêm được');cur=id;tries=0;const b=box(id),p=prod(b.p);$('kq').textContent='';
+$('ltb').hidden=!auto;$('tb').oninput=e=>temBan=e.target.value;
+$('bt').onchange=e=>{auto=e.target.checked;try{localStorage.kkBan=auto?'1':''}catch(x){}$('ltb').hidden=!auto;$('kq').textContent='';close()};
+/* bắn lấy số trên tem: QR mới là mã kiện|SL; tem cũ chỉ có mã kiện nên lấy số sổ và ghi rõ */
+const ban=(id,raw)=>{const say=(m,ok)=>{$('kq').innerHTML=`<b style="color:var(--${ok?'ok':'bad'})">${esc(m)}</b>`;return m};
+const b=box(id),so=stock(id)[0],s=raw.split('|')[1],co=!!s&&Number(s)>=0,c=K[id];
+if(b.w!==WH)return say(`✗ Kiện ${id} đang ở kho ${KHO[b.w]}`);if(tt()!=='dem')return say('✗ Đợt kiểm kê đã gửi duyệt, không đếm thêm được');
+if(c&&c.e!=='Báo mất')return say(`${id} đã đếm rồi (${vnSo(c.q)}), giữ nguyên`,1);
+if(!co&&!(so>0))return say(`✗ ${id}: sổ đã hết, tem không có số. Tắt chế độ bắn để đếm tay`);
+const q=co?r3(Number(s)):so,tem=temBan.trim();close();D.kw=D.kw||WH;K[id]={w:b.w,q,e:co?'Theo tem':'Tem cũ, lấy số sổ',so,...(tem&&{tem})};save();draw();
+return say(`✓ ${id}: ${vnSo(q)} ${unit(b)} · ${q===so?'Khớp':'Lệch, chờ duyệt'}${co?'':' · tem cũ, lấy số sổ'}`,q===so)};
+const quet=(id,raw,may)=>{if(auto&&may)return ban(id,raw);if(cur)return;if(box(id).w!==WH)return alert(`Kiện ${id} đang ở kho ${KHO[box(id).w]}`);if(tt()!=='dem')return alert('Đợt kiểm kê đã gửi duyệt, không đếm thêm được');cur=id;tries=0;const b=box(id),p=prod(b.p);$('kq').textContent='';
 $('dem').innerHTML=`<div class="f"><b>${esc(p.n)}</b><span>Mã TP ${esc(p.c)}, kiện ${id}${b.v?', vị trí '+esc(b.v):''}</span><label>Số đếm được (${esc(unit(b))})<input id="pt" inputmode="decimal" placeholder="Ví dụ 12*24+5" autocomplete="off"></label><div class="r">${['×','÷','+','−','(',')'].map(k=>`<button data-k="${k==='−'?'-':k}">${k}</button>`).join('')}</div><b id="bang">= 0</b><label>Số tem kiểm kê<input id="stk" autocomplete="off" placeholder="Số ghi trên tem dán lên kiện" value="${esc(K[id]?.tem||'')}"></label><span id="ghitem"></span><div class="r"><button class="p" id="xn">Xác nhận</button><button id="bo">Bỏ qua</button></div></div>`;
 const i=$('pt'),upd=()=>{const v=calc(i.value);$('bang').textContent=Number.isNaN(v)?'= ?':'= '+v.toLocaleString('vi')};i.oninput=upd;
 const ghi=()=>{const t=$('stk').value.trim(),l=cungTem(t,id);$('ghitem').textContent=l.length?`Tem ${t} đã có ${l.length} kiện: ${l.join(', ')}. Kiện này sẽ gắn chung.`:''};$('stk').oninput=ghi;ghi();
@@ -296,7 +308,8 @@ $('bo').onclick=close;
 const ok=()=>{const v=calc(i.value);if(Number.isNaN(v))return alert('Phép tính chưa đúng');const same=v===stock(id)[0];const tem=$('stk').value.trim();const khac=cungTem(tem,id).filter(k=>box(k)&&box(k).p!==b.p);if(khac.length&&!confirm(`Số tem ${tem} đang gắn với kiện khác mã TP:\n${khac.map(k=>k+' ('+box(k).p+')').join('\n')}\nVẫn gắn chung?`))return $('stk').focus();if(!tem&&!confirm('Chưa ghi số tem kiểm kê. Vẫn lưu?'))return $('stk').focus();
 if(!same&&++tries<2){$('bang').innerHTML='<span style="color:var(--bad)">Lệch so với sổ. Hãy đếm lại và nhập lại.</span>';i.value='';return i.focus()}
 D.kw=D.kw||WH;K[id]={w:box(id).w,q:v,e:i.value,so:stock(id)[0],...(tem&&{tem})};save();close();$('kq').innerHTML=`<b style="color:${same?'var(--ok)':'var(--bad)'}">${id}: ${same?'Khớp':'Lệch, đã ghi nhận để duyệt'}</b>`;draw()};
-$('xn').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};i.focus()});
+$('xn').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};i.focus()};
+quet.lien=()=>auto;bindScan(quet);
 $('o').onclick=e=>{const id=e.target.dataset.m;if(!id||tt()!=='dem'||!confirm(`Báo mất kiện ${id}? Tồn chỉ trừ sau khi được duyệt.`))return;D.kw=D.kw||WH;K[id]={w:box(id).w,q:0,e:'Báo mất',so:stock(id)[0]};save();draw()};
 $('gui').onclick=()=>{if(!Object.keys(K).length)return alert('Chưa đếm kiện nào');close();const lech=Object.keys(K).filter(id=>K[id].q!==book(id)).length,sot=khoDot().map(w=>[w,D.b.filter(b=>b.w===w&&!K[b.id]&&stock(b.id)[0]>0).length]).filter(x=>x[1]),con=sot.reduce((s,x)=>s+x[1],0);
 if(con&&!confirm(`Còn ${con} kiện chưa quét (${sot.map(([w,c])=>KHO[w]+': '+c).join(', ')}). Vẫn ${lech?'gửi phiếu lệch':'kết thúc'}?`))return;
@@ -551,4 +564,4 @@ go('Tổng quan');if(FB.databaseURL)dongBo();else alert('Thiếu cấu hình Fir
 /* chạm ra ngoài để đóng menu */
 addEventListener('click',e=>{const n=document.getElementById('nav');if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');e.preventDefault();e.stopPropagation()}},true);
 </script>
-<link rel="stylesheet" href="../topbar.css?v=4.39.1"><script src="../scan.js?v=4.39.2"></script><script src="../topbar.js?v=4.39.1"></script></body></html>
+<link rel="stylesheet" href="../topbar.css?v=4.39.1"><script src="../scan.js?v=4.44.0"></script><script src="../topbar.js?v=4.39.1"></script></body></html>

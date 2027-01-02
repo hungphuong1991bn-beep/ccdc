@@ -1,6 +1,7 @@
 /* Kiểm kê CCDC theo quy trình kiểm kê Kho thành phẩm: đếm mù, gửi phiếu lệch, duyệt */
 (()=>{
-let cur='',tries=0,draft={},fName='',fState='',show=false,msg='';
+let cur='',tries=0,draft={},fName='',fState='',show=false,msg='',temBan='',auto=false;
+try{auto=localStorage.getItem('kk_ban')==='1'}catch(e){}
 const dot=()=>db.dot?.s||{},tt=()=>dot().tt||'dem',boss=()=>!role||role==='admin';
 const TT={dem:'Đang đếm',cho:'Chờ duyệt',duyet:'Hoàn tất'};
 const list=()=>Object.values(db.lots).filter(x=>(x.qty>0||db.kk[x.code])&&!dot().made?.includes(x.code)&&(!fName||x.name===fName));
@@ -15,7 +16,7 @@ const form=()=>{const x=db.lots[cur];if(!x)return'';return `<div class="box"><b>
 <p id="kghi">${esc(tagNote(draft.tem??db.kk[cur]?.tem))}</p>
 <div class="row"><button class="go" id="kxn">Xác nhận</button><button id="kbo">Bỏ qua</button></div></div>`};
 views[6]=()=>{setTimeout(bind);const all=list(),n=s=>all.filter(x=>state(x)===s).length,done=all.length-n('thieu'),t=tt(),see=show&&boss();
-return `<div id="kkv"><div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button id="kmo">Đếm</button><button class="go" id="kquet">Quét QR</button></div><p role="status">${esc(msg)}</p></div>${form()}
+return `<div id="kkv"><div class="box"><div class="row">${field('kcode','Quét hoặc gõ mã QR')}<button id="kmo">Đếm</button><button class="go" id="kquet">Quét QR</button></div><div class="row"><label><input type="checkbox" id="kban"${auto?' checked':''}> Bắn lấy số trên tem (không cần gõ)</label>${auto?`<label class="fld"><span>Số tem kiểm kê cho các lần bắn (bỏ trống được)</span><input id="ktb" autocomplete="off" value="${esc(temBan)}"></label>`:''}</div><p role="status">${esc(msg)}</p></div>${form()}
 <div class="row"><select id="ksp"><option value="">Tất cả loại CCDC</option>${[...new Set(Object.values(db.lots).map(x=>x.name))].sort().map(v=>`<option${v===fName?' selected':''}>${esc(v)}</option>`).join('')}</select>
 <select id="kfl">${[['','Tất cả lô'],['thieu','Thiếu / chưa quét'],['lech','Chỉ lô lệch'],['khop','Chỉ lô khớp']].map(([v,l])=>`<option value="${v}"${v===fState?' selected':''}>${l}</option>`).join('')}</select>
 ${boss()?`<label><input type="checkbox" id="kso"${show?' checked':''}> Hiện số sổ (người duyệt)</label>`:''}</div>
@@ -26,6 +27,17 @@ s==='thieu'?`<span class="badge out">Chưa quét</span>${t==='dem'?` <button dat
 const open=text=>{if(tt()!=='dem')return alert('Đợt kiểm kê đã gửi duyệt, không đếm thêm được');const {code}=parse(text),x=db.lots[code];
  if(!x||!(x.qty>0)||dot().made?.includes(code))return alert('Tem không tồn tại, đã xuất hoặc đã hết hiệu lực');
  cur=code;tries=0;draft={};msg='';paint();$('kpt')?.focus()};
+// Bắn lấy số trên tem: QR là mã|số lượng|ĐVT, ghi luôn không cần gõ
+const ban=async text=>{const say=m=>{msg=m;paint();return m};
+ if(tt()!=='dem')return say('Đợt kiểm kê đã gửi duyệt, không đếm thêm được');
+ const {code,q}=parse(text),x=db.lots[code],n=q?Number(q):NaN;
+ if(!x||!(x.qty>0)||dot().made?.includes(code))return say(`✗ ${code}: tem không tồn tại, đã xuất hoặc hết hiệu lực`);
+ if(!(n>=0))return say(`✗ ${code}: tem không có số lượng, hãy tắt chế độ bắn để đếm tay`);
+ const k=db.kk[code];if(k&&k.e!=='Báo mất')return say(`${code} đã đếm rồi (${fmtQty(k.actual)}), giữ nguyên`);
+ if(!ready())return'Chưa ghi được';
+ const tem=temBan.trim();db.kk[code]={actual:round(n),book:x.qty,e:'Theo tem',...(tem&&{tem})};cur='';draft={};
+ if(!await save())return say(`✗ ${code}: chưa lưu được, hãy kiểm tra lại`);
+ return say(`✓ ${code}: ${fmtQty(n)} ${x.unit} · ${round(n)===x.qty?'Khớp':'Lệch, chờ duyệt'} · đã kiểm ${list().filter(l=>db.kk[l.code]).length}/${list().length} lô`)};
 const calc=()=>{try{const v=calcEval($('kpt').value).value;return v>=0?round(v):NaN}catch(e){return NaN}};
 const commit=async()=>{if(!await save())return paint(),false;paint();return true};
 async function confirmCount(){if(!ready()||tt()!=='dem')return;const x=db.lots[cur],v=calc(),tem=$('kst').value.trim(),e=$('kpt').value;
@@ -47,8 +59,11 @@ async function approve(){if(!ready()||!boss()||tt()!=='cho')return;if(!confirm(`
  if(skip.length)alert('Tồn đã đổi sau khi đếm, chưa điều chỉnh (đếm lại ở đợt sau): '+skip.join(', '));
  if(made.length&&confirm(`Có ${made.length} tem mới do chênh lệch. In ngay?`))printTags(made)}
 function bind(){const r=$('kkv');if(!r)return;
- $('kmo').onclick=()=>open(val('kcode'));$('kcode').onkeydown=e=>{if(e.key==='Enter')open(val('kcode'))};
- $('kquet').onclick=()=>quetQR(open);
+ const nhan=async()=>{const t=val('kcode');if(!auto||!t.includes('|'))return open(t);await ban(t);$('kcode')?.focus()};
+ $('kmo').onclick=nhan;$('kcode').onkeydown=e=>{if(e.key==='Enter')nhan()};
+ $('kquet').onclick=()=>auto?quetQR(ban,true):quetQR(open);
+ $('kban').onchange=e=>{auto=e.target.checked;try{localStorage.setItem('kk_ban',auto?'1':'')}catch(x){}cur='';draft={};msg='';paint()};
+ if($('ktb'))$('ktb').oninput=e=>temBan=e.target.value;
  $('ksp').onchange=e=>{fName=e.target.value;paint()};$('kfl').onchange=e=>{fState=e.target.value;paint()};if($('kso'))$('kso').onchange=e=>{show=e.target.checked;paint()};
  $('kgui').onclick=send;$('kok').onclick=approve;
  $('ktra').onclick=async()=>{if(!ready()||!boss())return;db.dot={s:{tt:'dem'}};await commit()};
